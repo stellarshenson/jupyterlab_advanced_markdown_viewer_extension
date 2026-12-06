@@ -2,6 +2,18 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.48] - 2026-12-06
+
+### Changed
+
+- The choice settings use labeled choices, so the Settings Editor names each option instead of showing a bare value list
+- The content and anchor modules load on the first copy, not with the extension at startup
+- The palette categories translate
+
+### Fixed
+
+- Lint:check reports 0 problems, 0 errors and 0 warnings
+
 ## [1.0.47] - 2026-12-06
 
 ### Added
