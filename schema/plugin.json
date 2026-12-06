@@ -54,7 +54,11 @@
       "title": "Paragraphs: alignment",
       "description": "Alignment of paragraph text: left, right or justify.",
       "type": "string",
-      "enum": ["left", "right", "justify"],
+      "oneOf": [
+        { "const": "left", "title": "Left" },
+        { "const": "right", "title": "Right" },
+        { "const": "justify", "title": "Justify" }
+      ],
       "default": "left"
     },
     "headingSpacingAbove": {
@@ -110,14 +114,20 @@
       "title": "Task lists: marker",
       "description": "bullet shows the bullet in front of a task list item beside its checkbox; checkbox removes the bullet, so the checkbox alone marks the item.",
       "type": "string",
-      "enum": ["bullet", "checkbox"],
+      "oneOf": [
+        { "const": "bullet", "title": "Bullet" },
+        { "const": "checkbox", "title": "Checkbox" }
+      ],
       "default": "bullet"
     },
     "codeWrap": {
       "title": "Code: line wrapping",
       "description": "wrap breaks a long code line onto the next line; scroll keeps each code line on one line and gives the code block a horizontal scrollbar.",
       "type": "string",
-      "enum": ["wrap", "scroll"],
+      "oneOf": [
+        { "const": "wrap", "title": "Wrap" },
+        { "const": "scroll", "title": "Scroll" }
+      ],
       "default": "wrap"
     },
     "codeBlockIndent": {
@@ -148,7 +158,11 @@
       "title": "Images: alignment",
       "description": "Position of pictures that stand in a paragraph of their own: left, center or right. A picture inside text, a list, a table or a block quote stays where the text puts it.",
       "type": "string",
-      "enum": ["left", "center", "right"],
+      "oneOf": [
+        { "const": "left", "title": "Left" },
+        { "const": "center", "title": "Center" },
+        { "const": "right", "title": "Right" }
+      ],
       "default": "left"
     },
     "imageMaxWidth": {
@@ -163,21 +177,32 @@
       "title": "Tables: alignment",
       "description": "Position of a table narrower than the text column: left, center or right.",
       "type": "string",
-      "enum": ["left", "center", "right"],
+      "oneOf": [
+        { "const": "left", "title": "Left" },
+        { "const": "center", "title": "Center" },
+        { "const": "right", "title": "Right" }
+      ],
       "default": "left"
     },
     "tableHeaderAlign": {
       "title": "Tables: header alignment",
       "description": "Alignment of the header cells of a column the Markdown gives no alignment to. A column written with :--, :-: or --: keeps its own.",
       "type": "string",
-      "enum": ["left", "center", "right"],
+      "oneOf": [
+        { "const": "left", "title": "Left" },
+        { "const": "center", "title": "Center" },
+        { "const": "right", "title": "Right" }
+      ],
       "default": "center"
     },
     "tableCellVerticalAlign": {
       "title": "Tables: vertical alignment",
       "description": "Vertical position of the text in a cell shorter than its row: middle or top.",
       "type": "string",
-      "enum": ["middle", "top"],
+      "oneOf": [
+        { "const": "middle", "title": "Middle" },
+        { "const": "top", "title": "Top" }
+      ],
       "default": "middle"
     },
     "tableCellPadding": {
@@ -192,14 +217,20 @@
       "title": "Tables: text size",
       "description": "interface keeps table text at the interface font size, as JupyterLab does; body sets it to the size of the document text.",
       "type": "string",
-      "enum": ["interface", "body"],
+      "oneOf": [
+        { "const": "interface", "title": "Interface" },
+        { "const": "body", "title": "Body" }
+      ],
       "default": "interface"
     },
     "tableWidth": {
       "title": "Tables: width",
       "description": "auto makes a table as wide as its content; full makes every table as wide as the text column.",
       "type": "string",
-      "enum": ["auto", "full"],
+      "oneOf": [
+        { "const": "auto", "title": "Auto" },
+        { "const": "full", "title": "Full" }
+      ],
       "default": "auto"
     },
     "blockquoteIndent": {

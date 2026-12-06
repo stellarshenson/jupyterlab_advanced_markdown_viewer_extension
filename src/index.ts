@@ -39,12 +39,13 @@ import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
 import { Menu } from '@lumino/widgets';
 
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { ChangeChannel } from './channel';
-import { contentOfRange, copiedContent, selectedContent } from './content';
 import { linkAddress } from './link';
 import { copiesAsImage, imageAsPng } from './image';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { readFormat } from './format';
-import { renderedToDomRange } from './anchor';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import {
   COPY_ICON,
   IMAGE_ICON,
@@ -54,6 +55,7 @@ import {
   NOTE_ICON,
   PANEL_ICONS
 } from './icons';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import {
   DEFAULT_SETTINGS,
   HIGHLIGHT_VISIBILITIES,
@@ -61,6 +63,7 @@ import {
   ILiveViewSettings,
   LiveViewController
 } from './controller';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import {
   DEFAULT_COLOUR,
   HIDE_MINIMAP_LABEL,
@@ -70,7 +73,9 @@ import {
   PanelState
 } from './marks';
 import { NotesController, SELECTING_CLASS } from './notes';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { applySwatchColours } from './swatch';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { NoteHandle } from './handle';
 import {
   installNotesPanel,
@@ -513,7 +518,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       icon: COPY_ICON,
       describedBy: { args: { type: 'object', properties: {} } },
       isEnabled: () => preview() !== null,
-      execute: () => {
+      execute: async () => {
         const attachment = preview();
         // Where the reader's selection is, read before anything disturbs it:
         // completeTyping below writes whole values into the typed nodes, which
@@ -529,6 +534,10 @@ const plugin: JupyterFrontEndPlugin<void> = {
         if (!root) {
           return;
         }
+        const [
+          { renderedToDomRange },
+          { selectedContent, contentOfRange, copiedContent }
+        ] = await Promise.all([import('./anchor'), import('./content')]);
         // The reader's selection is what they asked for; the whole document is
         // the answer only when there is nothing in the selection it can copy
         // (DEF-COPY-99, DEF-COPY-104). The browser loses that selection in
@@ -654,11 +663,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
     // must list the command to be found, so it greys it instead.
     palette?.addItem({
       command: COMMANDS.markSelection,
-      category: 'Markdown Viewer'
+      category: trans.__('Markdown Viewer')
     });
     palette?.addItem({
       command: COMMANDS.copyContent,
-      category: 'Markdown Viewer'
+      category: trans.__('Markdown Viewer')
     });
     // The panel has no toolbar item, so the palette is the route to it that
     // the keyboard reaches without the context menu; listed while a preview
@@ -666,13 +675,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
     palette?.addItem({
       command: COMMANDS.panel,
       args: { state: 'expanded' },
-      category: 'Markdown Viewer'
+      category: trans.__('Markdown Viewer')
     });
     // The handle belongs to the reader, not to a document, so the palette is
     // its only listing (ACC-NOTES-179).
     palette?.addItem({
       command: COMMANDS.setHandle,
-      category: 'Markdown Viewer'
+      category: trans.__('Markdown Viewer')
     });
 
     // Marking needs a selection, so its entry leads: one Mark entry opening

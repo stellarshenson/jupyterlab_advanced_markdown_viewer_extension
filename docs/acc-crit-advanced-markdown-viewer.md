@@ -2207,7 +2207,7 @@ User settings for the layout and typography of rendered Markdown in the viewer, 
   - log: 2026-12-06T11:46:22Z @kj edited test "jest schema.spec reads the 28 keys in order, the title groups and the sentence count; Galata reads the titles in the settings editor" -> "src/__tests__/schema.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in order, each described in at most two sentences; src/__tests__/format.spec.ts: ACC-FORMAT-221-EDITOR reads a formatting value for every declared setting; ui-tests/tests/settings.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in their groups"
   - log: 2026-12-06T11:46:23Z @kj edited test-tags added "UNIT, E2E"
   - log: 2026-12-06T11:46:23Z @kj closed: verified by build-verify
-- [x] `ACC-FORMAT-222-RANGES` **Ranges and choices are declared** - MEDIUM; the schema declares a minimum and maximum for every number setting and the choices for every choice setting, so the settings editor refuses a value outside them
+- [x] `ACC-FORMAT-222-RANGES` **Ranges and choices are declared** - MEDIUM; the schema declares a minimum and maximum for every number setting and a oneOf list of labeled choices for every choice setting, so the settings editor refuses a value outside them
   - evidence: make test (logs/test-format-verify.log): 20 suites, 1140/1140 jest passed; this test passed.
   - test-tags: UNIT
   - test: src/__tests__/schema.spec.ts: ACC-FORMAT-222-RANGES declares a minimum and maximum for every number setting and the choices for every choice setting
@@ -2215,6 +2215,7 @@ User settings for the layout and typography of rendered Markdown in the viewer, 
   - log: 2026-12-06T11:46:23Z @kj edited test "jest schema.spec asserts minimum, maximum or enum on each of the 24 formatting keys" -> "src/__tests__/schema.spec.ts: ACC-FORMAT-222-RANGES declares a minimum and maximum for every number setting and the choices for every choice setting"
   - log: 2026-12-06T11:46:24Z @kj edited test-tags added "UNIT"
   - log: 2026-12-06T11:46:24Z @kj closed: verified by build-verify
+  - log: 2026-12-06T14:02:42Z @kj edited text "the schema declares a minimum and maximum for every number setting and the choices for every choice setting, so the settings editor refuses a value outside them" -> "the schema declares a minimum and maximum for every number setting and a oneOf list of labeled choices for every choice setting, so the settings editor refuses a value outside them"; reason: the choice settings move from enum to oneOf with labeled choices so the settings editor shows translatable labels
 - [x] `ACC-FORMAT-223-INVALID` **Edge: invalid value in the settings file** - MEDIUM; a formatting value outside its range or choices, written by hand into the user settings file, makes JupyterLab's settings registry reject the whole user settings file before this extension sees it, so every user setting falls back to default until the file is fixed and the page is reloaded; the range and choice check in readFormat is the guard for a direct caller, and the Settings Editor itself refuses an invalid value
   - evidence: make test (logs/test-format-verify.log): 20 suites, 1140/1140 jest passed; this test passed; readFormat is the exact reader readSettings uses for the 24 formatting keys (src/index.ts spreads readFormat(user) first).
   - test-tags: UNIT

@@ -370,7 +370,13 @@ async function applySettings(
     const field = page.locator(`[id="${prefix}${key}"]`);
     await field.waitFor({ state: 'visible', timeout: 20000 });
     if (await field.evaluate((el: HTMLElement) => el.localName === 'select')) {
-      await field.selectOption(String(value));
+      // A choice declared as oneOf labels each option with its title and
+      // keeps the option's index as the DOM value, so select the label the
+      // reader sees: Right for right.
+      const text = String(value);
+      await field.selectOption({
+        label: text[0].toUpperCase() + text.slice(1)
+      });
     } else if (typeof value === 'boolean') {
       await field.setChecked(value);
     } else {

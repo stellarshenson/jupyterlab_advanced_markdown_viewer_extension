@@ -46,7 +46,7 @@ interface IDeclaration {
   default?: unknown;
   minimum?: number;
   maximum?: number;
-  enum?: string[];
+  oneOf?: { const: string; title: string }[];
 }
 
 const schema = plugin as {
@@ -177,7 +177,11 @@ describe('the settings schema', () => {
     }
     for (const [key, choices] of Object.entries(FORMAT_CHOICES)) {
       expect(schema.properties[key].type).toBe('string');
-      expect(schema.properties[key].enum).toEqual(choices);
+      const declared = schema.properties[key].oneOf ?? [];
+      expect(declared.map(choice => choice.const)).toEqual(choices);
+      expect(declared.map(choice => choice.title)).toEqual(
+        choices.map(choice => choice[0].toUpperCase() + choice.slice(1))
+      );
     }
     expect(schema.properties.linkUnderline.type).toBe('boolean');
     // Every formatting setting is a declared range, a choice or the boolean.
