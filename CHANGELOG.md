@@ -2,6 +2,14 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.47] - 2026-12-06
+
+### Added
+
+- 24 Markdown formatting settings for page padding, paragraph and heading spacing, list indent, code wrapping, image and table alignment and similar, applied over the active theme inside the Markdown Preview
+- Left, center and right alignment for tables, pictures and table headers; left, right and justify for paragraph text
+- Defaults are the JupyterLab 4.6 values, except table alignment, which is left
+
 ## [1.0.46] - 2026-11-16
 
 ### Changed
