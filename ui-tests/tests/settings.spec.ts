@@ -20,9 +20,10 @@ import {
 /**
  * Integration tests of the settings as the reader meets them.
  *
- * The settings editor lists the four settings this extension declares. A
- * user settings file written before the other seven became server options
- * still holds their keys; it loads, the four in it apply and the removed keys
+ * The settings editor lists the four settings this extension started with
+ * and the 24 formatting settings after them (ACC-FORMAT-221-EDITOR). A user
+ * settings file written before the other seven became server options still
+ * holds their keys; it loads, the four in it apply and the removed keys
  * change nothing. The seven reach the page from the server configuration,
  * where the suite sets them in jupyter_server_test_config.py.
  */
@@ -35,12 +36,36 @@ const FIELD_PREFIX = `jp-SettingsEditor-${PLUGIN_ID}_`;
 /** The checkbox the settings editor draws for the live-updates switch. */
 const SWITCH = `[id="${FIELD_PREFIX}enabled"]`;
 
-/** The four settings the editor lists, by key and title, in their order. */
+/** The 28 settings the editor lists, by key and title, in their order. */
 const LISTED = [
   { key: 'enabled', title: 'Enabled' },
   { key: 'animation', title: 'Animate changes' },
   { key: 'highlight', title: 'Highlight changes' },
-  { key: 'author', title: 'Note handle' }
+  { key: 'author', title: 'Note handle' },
+  { key: 'pagePadding', title: 'Page: padding' },
+  { key: 'paragraphSpacing', title: 'Paragraphs: spacing' },
+  { key: 'paragraphAlign', title: 'Paragraphs: alignment' },
+  { key: 'headingSpacingAbove', title: 'Headings: space above' },
+  { key: 'headingSpacingBelow', title: 'Headings: space below' },
+  { key: 'headingScale', title: 'Headings: size step' },
+  { key: 'headingWeight', title: 'Headings: weight' },
+  { key: 'listIndent', title: 'Lists: indent' },
+  { key: 'listItemSpacing', title: 'Lists: item spacing' },
+  { key: 'taskListMarker', title: 'Task lists: marker' },
+  { key: 'codeWrap', title: 'Code: line wrapping' },
+  { key: 'codeBlockIndent', title: 'Code: block indent' },
+  { key: 'codeSize', title: 'Code: size' },
+  { key: 'codeLineHeight', title: 'Code: line spacing' },
+  { key: 'imageAlignment', title: 'Images: alignment' },
+  { key: 'imageMaxWidth', title: 'Images: maximum width' },
+  { key: 'tableAlignment', title: 'Tables: alignment' },
+  { key: 'tableHeaderAlign', title: 'Tables: header alignment' },
+  { key: 'tableCellVerticalAlign', title: 'Tables: vertical alignment' },
+  { key: 'tableCellPadding', title: 'Tables: cell padding' },
+  { key: 'tableTextSize', title: 'Tables: text size' },
+  { key: 'tableWidth', title: 'Tables: width' },
+  { key: 'blockquoteIndent', title: 'Block quotes: indent' },
+  { key: 'linkUnderline', title: 'Links: underline' }
 ];
 
 /** How long the editor is given to store a value the reader entered. */
@@ -93,7 +118,9 @@ function storedSettings(page: any): Promise<Record<string, unknown>> {
 test.describe('the settings editor', () => {
   test.use({ mockSettings: settings() });
 
-  test('ACC-CONFIG-211-EDITOR lists four settings', async ({ page }) => {
+  test('ACC-FORMAT-221-EDITOR lists the 28 settings in their groups', async ({
+    page
+  }) => {
     await openSettingsEditor(page);
     const fields = await listedFields(page);
     expect(fields.map(field => field.key)).toEqual(

@@ -1,4 +1,5 @@
 import { measure, ReadingPlace } from '../place';
+import { placeAt } from '../format';
 
 /**
  * jsdom lays nothing out and its ResizeObserver reports nothing, so this spec
@@ -171,6 +172,27 @@ describe('ReadingPlace', () => {
   it('finds the block by its words when blocks were added above it', async () => {
     await p.render([['new', 80], ...BLOCKS]);
     frame();
+    expect(p.offsetOf('two')).toBe(50);
+  });
+
+  it('restores a found block and leaves the view alone when the block is gone (DEF-FORMAT-171)', async () => {
+    const anchor = measure(p.host)!;
+    expect(anchor).toEqual({ index: 2, signature: 't:two', offset: 50 });
+    // An index past the content: no block to put back.
+    placeAt(p.host, { ...anchor, index: 10 });
+    expect(p.host.scrollTop).toBe(450);
+    // The block was taken out: no block to put back.
+    await p.render([
+      ['zero', 200],
+      ['one', 300],
+      ['three', 500]
+    ]);
+    placeAt(p.host, anchor);
+    expect(p.host.scrollTop).toBe(450);
+    // A block was inserted above: the same text is found one index on.
+    await p.render([['new', 80], ...BLOCKS]);
+    placeAt(p.host, anchor);
+    expect(p.host.scrollTop).toBe(530);
     expect(p.offsetOf('two')).toBe(50);
   });
 

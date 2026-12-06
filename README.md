@@ -86,6 +86,16 @@ All settings live under Settings, Advanced Settings Editor, Advanced Markdown Vi
 - `animation` - on by default; changes play out as typing
 - `highlight` - green and red backgrounds on changed text
 - `author` - the handle a note line opens with, without the leading @; empty writes `@user`, and the first note you write asks you for one
+- **Page** - `pagePadding`: the space between the viewer edge and the text
+- **Paragraphs** - `paragraphSpacing` and `paragraphAlign`: the gap below each block and the alignment of paragraph text
+- **Headings** - `headingSpacingAbove`, `headingSpacingBelow`, `headingScale` and `headingWeight`: the space around a heading, the size step between levels and the font weight
+- **Lists** - `listIndent` and `listItemSpacing`: the indent of each list level and the gap between list items
+- **Task lists** - `taskListMarker`: keep the bullet beside a checkbox, or hide it so the checkbox alone marks the item
+- **Code** - `codeWrap`, `codeBlockIndent`, `codeSize` and `codeLineHeight`: wrap or scroll long lines, indent top-level code blocks, size code and space its lines
+- **Images** - `imageAlignment` and `imageMaxWidth`: place a picture that stands in a paragraph of its own and limit its width
+- **Tables** - `tableAlignment`, `tableHeaderAlign`, `tableCellVerticalAlign`, `tableCellPadding`, `tableTextSize` and `tableWidth`: place a table, align and space its cells, size its text and set its width
+- **Block quotes** - `blockquoteIndent`: the left and right indent of a quote
+- **Links** - `linkUnderline`: underline every link in the viewer
 
 ## Server configuration
 

@@ -31,8 +31,22 @@ import {
   ITextSnapshot,
   undecorate
 } from './highlight';
+import {
+  applyFormat,
+  FORMAT_DEFAULTS,
+  IFormatSettings,
+  keepPlace,
+  markFigures,
+  placeAt
+} from './format';
 import { ImageReuse } from './imagereuse';
-import { IPlaceRenderer, ReadingPlace } from './place';
+import {
+  FOREIGN_SCROLL_GUARD_ATTRIBUTE,
+  IAnchor,
+  IPlaceRenderer,
+  measure,
+  ReadingPlace
+} from './place';
 import { BlockedReason, FileWatcher } from './watcher';
 
 /**
@@ -180,12 +194,13 @@ export const VISIBILITY_ATTRIBUTE = 'data-jp-advancedmd-visibility';
 /**
  * Settings the extension reads.
  *
- * The first eight are this controller's own. The last two belong to the notes
+ * Eight are this controller's own. The last two belong to the notes
  * controller, which is created beside this one and handed the same object, so
  * the extension has one settings shape for the four user settings and the
- * seven server options alike.
+ * seven server options alike. The 24 formatting settings are written on the
+ * document widget node by this controller too.
  */
-export interface ILiveViewSettings {
+export interface ILiveViewSettings extends IFormatSettings {
   enabled: boolean;
   pollInterval: number;
   fadeDuration: number;
@@ -204,6 +219,7 @@ export interface ILiveViewSettings {
  * configuration has anything to say.
  */
 export const DEFAULT_SETTINGS: ILiveViewSettings = {
+  ...FORMAT_DEFAULTS,
   enabled: true,
   pollInterval: 10,
   fadeDuration: 5000,
@@ -268,6 +284,7 @@ export class LiveViewController implements IDisposable {
     this._widget.title.changed.connect(this._onTitleChanged, this);
 
     this._applyVisibility();
+    applyFormat(this._widget.node, this._settings);
 
     const node = this._widget.node;
     node.addEventListener('pointerdown', this._onAttention, true);
@@ -343,6 +360,15 @@ export class LiveViewController implements IDisposable {
     // reads, so the highlights already on screen take the new strength on the
     // next style pass without being rebuilt.
     this._applyVisibility();
+    // Every open preview takes the formatting at once, with the block at the
+    // top of the view kept there (ACC-FORMAT-228, ACC-FORMAT-229). A hidden
+    // preview has no layout to measure, so the place captured before it was
+    // hidden is put back when it is shown again.
+    if (
+      !keepPlace(this._root, () => applyFormat(this._widget.node, settings))
+    ) {
+      this._placePending = true;
+    }
     if (!settings.enabled || !settings.tabCue) {
       this._setTabState(null);
     }
@@ -393,11 +419,16 @@ export class LiveViewController implements IDisposable {
   };
 
   /**
-   * Watch the widget's own messages for the one the dock panel sends when
-   * the tab is brought to the front. Every message goes on to the widget.
+   * Watch the widget's own messages for the ones the dock panel sends when
+   * the tab leaves and returns to the front. before-hide arrives before the
+   * display switch, so the place can still be measured there. Every message
+   * goes on to the widget.
    */
   private _onMessage = (_: unknown, msg: Message): boolean => {
-    if (msg.type === 'after-show') {
+    if (msg.type === 'before-hide') {
+      const root = this._root;
+      this._hiddenPlace = root ? measure(root) : null;
+    } else if (msg.type === 'after-show') {
       this._onShown();
     }
     return true;
@@ -413,6 +444,20 @@ export class LiveViewController implements IDisposable {
    * (ACC-CUE-201).
    */
   private _onShown(): void {
+    // A formatting change made while the tab was behind could not keep the
+    // place: put the block captured before the hide back where it was, unless
+    // the switch-tab scrolling fix owns the position (ACC-COMPAT-42).
+    const root = this._root;
+    if (
+      this._placePending &&
+      root &&
+      this._hiddenPlace &&
+      !this._widget.node.hasAttribute(FOREIGN_SCROLL_GUARD_ATTRIBUTE)
+    ) {
+      placeAt(root, this._hiddenPlace);
+      this._placePending = false;
+      this._hiddenPlace = null;
+    }
     // Opening the tab is looking at it.
     this._unseen = false;
     if (this._quietTimer === null && this._hasTabClass(TAB_UPDATED_CLASS)) {
@@ -560,6 +605,8 @@ export class LiveViewController implements IDisposable {
     if (!root) {
       return;
     }
+    // Before any decoration wraps a picture of this render (ACC-FORMAT-249).
+    markFigures(root);
     // Every render detaches the text nodes the animator was writing to. The
     // runs are kept only for the decorations this render creates, which
     // continue them, and are forgotten when it creates none.
@@ -927,6 +974,10 @@ export class LiveViewController implements IDisposable {
   // Whether a change arrived while the tab was behind another and the reader
   // has not opened the tab since.
   private _unseen = false;
+  // The place the preview had before it was hidden, and whether a formatting
+  // change made while it was hidden needs that place put back on show.
+  private _hiddenPlace: IAnchor | null = null;
+  private _placePending = false;
   private _cueTimer: number | null = null;
   private _documentCaption: string | null = null;
   private _stateCaption: string | null = null;

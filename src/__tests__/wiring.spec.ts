@@ -1031,7 +1031,7 @@ describe('the plugin', () => {
       expect(channel().interval).toBe(30);
       await activation.ready();
 
-      expect(last()).toEqual({ ...server, ...user });
+      expect(last()).toEqual({ ...DEFAULT_SETTINGS, ...server, ...user });
     });
 
     it('keeps the default for an option the page config leaves out', async () => {

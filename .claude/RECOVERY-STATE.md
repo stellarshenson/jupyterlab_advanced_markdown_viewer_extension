@@ -79,3 +79,41 @@ Check the chain: `grep -c CHAIN-DONE logs/galata-0648-live-events-stream-cue.log
 ### FIRST ACTION
 
 Resume fix run 7 in this session: `Workflow({scriptPath: "/home/lab/workspace/private/jupyterlab/jupyterlab_advanced_markdown_viewer_extension/tmp/workflows/review-settings-image/fix-round.js", resumeFromRunId: "wf_107bf09f-baa", args: <args-fix7.json>})`. Then pending item 2.
+
+---
+
+## BRACE 2026-12-05 (Markdown formatting settings) - supersedes every section above
+
+The sections above are stale: that campaign ended with release 1.0.46 (HEAD 35c7238, journal entries up to 107). Only this section is live.
+
+**HORIZON: LIMIT.** Probe output: `LIMIT 98% seven_day resets 2:00am (7405m)`, taken about 21:47 on 2026-12-05, so the window resets at 2:00 am on 2026-12-11. The host stays up. Resume the same session with `claude --continue` in this project. No detached compute of this project is running.
+
+### Campaign
+
+- Active `/goal` (do not tell the user to run `/goal clear`): "MARKDOWN_FORMATTING_SETTINGS_DONE: All functionality done per acceptance criteria. Acceptance criteria updated via /project-management:project-management. Unit and functional tests updated and green. No defects open. Root causes found and fixed or rejected by user. Survived /devils-advocate:adversarial-review with the /graphify graph with AST only and a panel of architect, bug-hunter and ux-designer, /ponytail-review fed to adversarial review, last round SHIP. Done in 1-3+ chained dynamic workflows, prefer short-to-medium runs, each one resumable after a pause or an agent harness restart, gates once per batch - cheap gates every round, the slow suite once after the verifier accepts - and the last one ending with status SHIP"
+- Work: 24 Markdown viewer formatting settings, criteria ACC-FORMAT-221-EDITOR to ACC-FORMAT-259-LINK-UNDERLINE (39 open, filed through pm-tools). Design inputs and rulings: `tmp/workflows/md-format/` (`synthesis.md`, `more.json`, `more-verify.json`) and the DESIGN block inside `build.js`. Journal entry 108
+- Executor model: Opus (the Star Colonel's answer for this campaign)
+- Session-level rule: never search from / or under /mnt (NAS NFS mounts); every agent brief names its allowed paths
+
+### Paused workflow
+
+- Build: run id `wf_7a103986-553`, task id `wlcp2nxv8`, script `/home/lab/workspace/private/jupyterlab/jupyterlab_advanced_markdown_viewer_extension/tmp/workflows/md-format/build.js`, args none, transcript dir `/home/lab/.claude/projects/-home-lab-workspace-private-jupyterlab-jupyterlab-advanced-markdown-viewer-extension/4a057310-b3b9-428c-997d-dd10129c7cf0/subagents/workflows/wf_7a103986-553`
+- Phase reached: Implement, in flight after 12 minutes (1 agent, 58 tool calls). No checkpoint `build-impl.json` exists, so the resume runs Implement again from the start; nothing is cached
+- Partial work of the stopped Implement agent, in the tree and uncommitted: Makefile 1.48 → 1.49 (old copy `tmp/workflows/md-format/Makefile.1.48`), `schema/plugin.json` (+182 lines), `src/controller.ts`, `src/index.ts`, new `src/format.ts` (254 lines), `style/base.css` (+317 lines). Not done yet: jest tests, README, `.claude/CLAUDE.md` line, gates, build, Galata. Saved copies: `tmp/workflows/md-format/brace-partial-impl.patch` (git diff without docs/ and .agents/) and `tmp/workflows/md-format/brace-partial-format.ts`
+- Tree difference made by the stop: none (8 entries before and after: the 7 files above plus `.agents/JOURNAL.md` and the tracker, both edited on purpose before launch)
+- Review: `tmp/workflows/md-format/review.js` written and syntax-checked, not launched; it runs after the build returns (task #8)
+
+### Valid on disk
+
+- Tracker: 39 FORMAT criteria open; `pm-tools check docs/ --strict` 0 errors, 391 warnings at filing
+- Graph: `tmp/graphify-out/graph.json` exists (AST only)
+
+### Pending
+
+1. Finish the build workflow: Implement, E2E (Galata in `tmp/venv-format`), Verify, Close
+2. Review workflow `review.js`: ponytail rows → devils-advocate 1.8.32 adversarial loop (architect, bug-hunter, ux-designer) → up to 5 fix plans → slow-suite gate
+3. Journal entry for the outcome; ask the Star Colonel for commit approval (no attribution trailer)
+
+### FIRST ACTION
+
+Try the cache once: `Workflow({scriptPath: "/home/lab/workspace/private/jupyterlab/jupyterlab_advanced_markdown_viewer_extension/tmp/workflows/md-format/build.js", resumeFromRunId: "wf_7a103986-553"})`. Implement re-runs (nothing cached). Its brief says "tree clean at launch": before relaunching, either add one line to the Implement prompt telling it to continue from the partial edits listed above, or let it start over. Recommended: add the line, because the partial work is about 750 lines.

@@ -7,7 +7,7 @@
     }
   ],
   "title": "Advanced Markdown Viewer",
-  "description": "Updates open Markdown previews when their file changes on disk.",
+  "description": "Updates open Markdown previews when their file changes on disk, and sets the layout and typography of the preview.",
   "type": "object",
   "properties": {
     "enabled": {
@@ -33,6 +33,188 @@
       "description": "The handle written on your notes, without the @. Empty writes @user and asks for a handle at your first note.",
       "type": "string",
       "default": ""
+    },
+    "pagePadding": {
+      "title": "Page: padding",
+      "description": "Space in pixels between the edge of the Markdown viewer and the text, on all four sides. While the core Markdown Preview line width is set, it sets the top and bottom only.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200,
+      "default": 32
+    },
+    "paragraphSpacing": {
+      "title": "Paragraphs: spacing",
+      "description": "Gap in em below each paragraph and around top-level lists, tables, pictures, rules and block quotes. The last block keeps half an em below it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 1
+    },
+    "paragraphAlign": {
+      "title": "Paragraphs: alignment",
+      "description": "Alignment of paragraph text: left, right or justify.",
+      "type": "string",
+      "enum": ["left", "right", "justify"],
+      "default": "left"
+    },
+    "headingSpacingAbove": {
+      "title": "Headings: space above",
+      "description": "Space above each heading, in em of the heading's own size. A heading that opens the document keeps half of it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 1.2
+    },
+    "headingSpacingBelow": {
+      "title": "Headings: space below",
+      "description": "Space between a heading and the block under it, in em of the heading's own size. A heading that ends the document keeps half of it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 0.8
+    },
+    "headingScale": {
+      "title": "Headings: size step",
+      "description": "Heading 4 is this many times the text size, and each level above it this many times the level below. Headings 5 and 6 keep their size.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2,
+      "default": 1.2
+    },
+    "headingWeight": {
+      "title": "Headings: weight",
+      "description": "Font weight of every heading, from 100 (thin) to 900 (black) in steps of 100.",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 900,
+      "multipleOf": 100,
+      "default": 500
+    },
+    "listIndent": {
+      "title": "Lists: indent",
+      "description": "Indent of each list level, in em; 0 keeps the smallest gutter that shows the markers.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 2
+    },
+    "listItemSpacing": {
+      "title": "Lists: item spacing",
+      "description": "Gap between the items of a list, in em.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 0
+    },
+    "taskListMarker": {
+      "title": "Task lists: marker",
+      "description": "bullet shows the bullet in front of a task list item beside its checkbox; checkbox removes the bullet, so the checkbox alone marks the item.",
+      "type": "string",
+      "enum": ["bullet", "checkbox"],
+      "default": "bullet"
+    },
+    "codeWrap": {
+      "title": "Code: line wrapping",
+      "description": "wrap breaks a long code line onto the next line; scroll keeps each code line on one line and gives the code block a horizontal scrollbar.",
+      "type": "string",
+      "enum": ["wrap", "scroll"],
+      "default": "wrap"
+    },
+    "codeBlockIndent": {
+      "title": "Code: block indent",
+      "description": "Left and right indent of top-level code blocks, in em.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 2
+    },
+    "codeSize": {
+      "title": "Code: size",
+      "description": "Size of code blocks and inline code as a multiple of the text around them.",
+      "type": "number",
+      "minimum": 0.7,
+      "maximum": 1.5,
+      "default": 1
+    },
+    "codeLineHeight": {
+      "title": "Code: line spacing",
+      "description": "Line height inside code blocks as a multiple of the code size.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2,
+      "default": 1.3077
+    },
+    "imageAlignment": {
+      "title": "Images: alignment",
+      "description": "Position of pictures that stand in a paragraph of their own: left, center or right. A picture inside text, a list, a table or a block quote stays where the text puts it.",
+      "type": "string",
+      "enum": ["left", "center", "right"],
+      "default": "left"
+    },
+    "imageMaxWidth": {
+      "title": "Images: maximum width",
+      "description": "Largest picture width as a percentage of the text column. The aspect ratio is kept.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 100
+    },
+    "tableAlignment": {
+      "title": "Tables: alignment",
+      "description": "Position of a table narrower than the text column: left, center or right.",
+      "type": "string",
+      "enum": ["left", "center", "right"],
+      "default": "left"
+    },
+    "tableHeaderAlign": {
+      "title": "Tables: header alignment",
+      "description": "Alignment of the header cells of a column the Markdown gives no alignment to. A column written with :--, :-: or --: keeps its own.",
+      "type": "string",
+      "enum": ["left", "center", "right"],
+      "default": "center"
+    },
+    "tableCellVerticalAlign": {
+      "title": "Tables: vertical alignment",
+      "description": "Vertical position of the text in a cell shorter than its row: middle or top.",
+      "type": "string",
+      "enum": ["middle", "top"],
+      "default": "middle"
+    },
+    "tableCellPadding": {
+      "title": "Tables: cell padding",
+      "description": "Space inside each table cell, in em.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 0.5
+    },
+    "tableTextSize": {
+      "title": "Tables: text size",
+      "description": "interface keeps table text at the interface font size, as JupyterLab does; body sets it to the size of the document text.",
+      "type": "string",
+      "enum": ["interface", "body"],
+      "default": "interface"
+    },
+    "tableWidth": {
+      "title": "Tables: width",
+      "description": "auto makes a table as wide as its content; full makes every table as wide as the text column.",
+      "type": "string",
+      "enum": ["auto", "full"],
+      "default": "auto"
+    },
+    "blockquoteIndent": {
+      "title": "Block quotes: indent",
+      "description": "Left and right indent of block quotes, in em.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 2
+    },
+    "linkUnderline": {
+      "title": "Links: underline",
+      "description": "Underline every link in the Markdown viewer. Off, a link is underlined only while the pointer is over it.",
+      "type": "boolean",
+      "default": false
     }
   }
 }

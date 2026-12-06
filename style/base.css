@@ -1303,3 +1303,308 @@ body[data-jp-theme-light='false']
 .jp-AdvancedMd-notesRow-closed .jp-AdvancedMd-notesPassage {
   color: var(--jp-ui-font-color2);
 }
+
+/*
+ | Markdown formatting settings (ACC-FORMAT-221 to ACC-FORMAT-259). Keep them
+ | the last section of this file: the no-colour test reads from here to the
+ | end.
+ |
+ | The plugin writes each setting on the document widget node: a choice as a
+ | data-jp-advancedmd-* attribute, a number as a --jp-AdvancedMd-* custom
+ | property, and the heading settings as the core variables the core rules
+ | read. Every rule selects through
+ | .jp-MarkdownViewer .jp-RenderedMarkdown, so it reaches the Markdown viewer
+ | alone, not a notebook cell or an output, and its specificity is above the
+ | core rule it replaces and the themes' rules on the same core selectors,
+ | none of which use !important. Every var() falls back to the core value. No
+ | rule sets a colour, a background or a shorthand that resets a colour, so
+ | the colours stay the theme's (ACC-FORMAT-227-NO-COLOUR).
+ */
+
+/*
+ | Page padding over core's 32px (0,3,0). Core lineWidth writes padding-left
+ | and padding-right inline, which wins, so while it is set this sets the top
+ | and the bottom only (ACC-FORMAT-232).
+ */
+.jp-Document .jp-MarkdownViewer .jp-RenderedMarkdown.jp-RenderedHTMLCommon {
+  padding: var(--jp-AdvancedMd-page-padding, 32px);
+}
+
+/*
+ | Paragraph spacing: every block gap core sets to 1em. Nested lists keep 0
+ | and code blocks 1.5em, as core has them. The last top-level block keeps
+ | core's 0.5em; a bare > :last-child would also beat core's halving of the
+ | space below a last heading.
+ */
+.jp-MarkdownViewer .jp-RenderedMarkdown p {
+  margin-bottom: var(--jp-AdvancedMd-paragraph-spacing, 1em);
+}
+
+.jp-MarkdownViewer .jp-RenderedMarkdown > :is(ul, ol, table, img) {
+  margin-bottom: var(--jp-AdvancedMd-paragraph-spacing, 1em);
+}
+
+.jp-MarkdownViewer .jp-RenderedMarkdown > :is(hr, blockquote) {
+  margin-top: var(--jp-AdvancedMd-paragraph-spacing, 1em);
+  margin-bottom: var(--jp-AdvancedMd-paragraph-spacing, 1em);
+}
+
+.jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  > :is(p, ul, ol, table, img, hr, blockquote):last-child {
+  margin-bottom: 0.5em;
+}
+
+[data-jp-advancedmd-paragraph-align='left']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  p {
+  text-align: left;
+}
+
+[data-jp-advancedmd-paragraph-align='right']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  p {
+  text-align: right;
+}
+
+[data-jp-advancedmd-paragraph-align='justify']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  p {
+  text-align: justify;
+}
+
+/*
+ | Lists. The padding keeps at least a 1.5em gutter, so listIndent 0 still
+ | shows bullets and numbers and the default 2em is unchanged. A task list
+ | item holds its checkbox directly, or in its first paragraph in a loose
+ | list. A theme that draws its own bullet glyph draws it through ::marker
+ | content, which list-style-type does not take away.
+ */
+.jp-MarkdownViewer .jp-RenderedMarkdown :is(ul, ol):not(.list-inline) {
+  padding-left: max(var(--jp-AdvancedMd-list-indent, 2em), 1.5em);
+}
+
+.jp-MarkdownViewer .jp-RenderedMarkdown li + li {
+  margin-top: var(--jp-AdvancedMd-list-item-spacing, 0);
+}
+
+[data-jp-advancedmd-task-list-marker='checkbox']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  li:has(
+    > input[type='checkbox'],
+    > p:first-child > input[type='checkbox']:first-child
+  ) {
+  list-style-type: none;
+}
+
+[data-jp-advancedmd-task-list-marker='checkbox']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  li:has(
+    > input[type='checkbox'],
+    > p:first-child > input[type='checkbox']:first-child
+  )::marker {
+  content: none;
+}
+
+/*
+ | Code. Core's code rules are .jp-ThemedContainer .jp-RenderedHTMLCommon
+ | (0,2,1); inline code is code outside a pre, and code inside a pre takes
+ | the size of the pre. Core applies its line height to every code element,
+ | so the setting selects pre and pre code alone and inline code keeps the
+ | line height core gives it.
+ */
+.jp-MarkdownViewer .jp-RenderedMarkdown :is(pre, :not(pre) > code) {
+  font-size: var(--jp-AdvancedMd-code-size, 1em);
+}
+
+.jp-MarkdownViewer
+  .jp-RenderedMarkdown.jp-RenderedHTMLCommon
+  :is(pre, pre code) {
+  line-height: var(
+    --jp-AdvancedMd-code-line-height,
+    var(--jp-code-line-height)
+  );
+}
+
+.jp-MarkdownViewer .jp-RenderedMarkdown.jp-RenderedHTMLCommon > pre {
+  margin-left: var(--jp-AdvancedMd-code-block-indent, 2em);
+  margin-right: var(--jp-AdvancedMd-code-block-indent, 2em);
+}
+
+[data-jp-advancedmd-code-wrap='wrap']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  :is(pre, pre code) {
+  white-space: pre-wrap;
+}
+
+[data-jp-advancedmd-code-wrap='scroll']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  :is(pre, pre code) {
+  white-space: pre;
+}
+
+[data-jp-advancedmd-code-wrap='scroll']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  pre {
+  overflow-x: auto;
+}
+
+/*
+ | Images. A picture in a paragraph is inline content, so the paragraph the
+ | plugin marked as holding only pictures is placed by its text-align.
+ */
+.jp-MarkdownViewer .jp-RenderedMarkdown img:not(.jp-mod-unconfined) {
+  max-width: var(--jp-AdvancedMd-image-max-width, 100%);
+}
+
+[data-jp-advancedmd-image-alignment='left']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  > p[data-jp-advancedmd-figure] {
+  text-align: left;
+}
+
+[data-jp-advancedmd-image-alignment='center']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  > p[data-jp-advancedmd-figure] {
+  text-align: center;
+}
+
+[data-jp-advancedmd-image-alignment='right']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  > p[data-jp-advancedmd-figure] {
+  text-align: right;
+}
+
+/*
+ | Tables, over core's .jp-RenderedHTMLCommon table (0,1,1) and the themes'
+ | margin-left: inherit on the same selector. A header cell whose column the
+ | Markdown aligned carries an align attribute and keeps it.
+ */
+[data-jp-advancedmd-table-alignment='left']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+[data-jp-advancedmd-table-alignment='center']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+[data-jp-advancedmd-table-alignment='right']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+[data-jp-advancedmd-table-text-size='interface']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  font-size: var(--jp-ui-font-size1, 13px);
+}
+
+[data-jp-advancedmd-table-text-size='body']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  font-size: inherit;
+}
+
+[data-jp-advancedmd-table-width='auto']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  width: auto;
+}
+
+/* At full width core's fixed layout would make every column the same width. */
+[data-jp-advancedmd-table-width='full']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.jp-MarkdownViewer .jp-RenderedMarkdown :is(td, th) {
+  padding: var(--jp-AdvancedMd-table-cell-padding, 0.5em);
+}
+
+[data-jp-advancedmd-table-cell-vertical-align='middle']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  :is(td, th) {
+  vertical-align: middle;
+}
+
+[data-jp-advancedmd-table-cell-vertical-align='top']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  :is(td, th) {
+  vertical-align: top;
+}
+
+[data-jp-advancedmd-table-header-align='left']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  th:not([align], [style*='text-align']) {
+  text-align: left;
+}
+
+[data-jp-advancedmd-table-header-align='center']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  th:not([align], [style*='text-align']) {
+  text-align: center;
+}
+
+[data-jp-advancedmd-table-header-align='right']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  th:not([align], [style*='text-align']) {
+  text-align: right;
+}
+
+/* Block quotes, over core and a theme's margin-left on blockquote (0,1,1). */
+.jp-MarkdownViewer .jp-RenderedMarkdown blockquote {
+  margin-left: var(--jp-AdvancedMd-blockquote-indent, 2em);
+  margin-right: var(--jp-AdvancedMd-blockquote-indent, 2em);
+}
+
+/*
+ | Links, over core's a:link and a:visited (0,2,1). The line only, never the
+ | text-decoration shorthand, which would reset the theme's decoration colour.
+ | Off leaves the pointer's underline to core's a:hover.
+ */
+[data-jp-advancedmd-link-underline='true']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  a:is(:link, :visited) {
+  text-decoration-line: underline;
+}
+
+[data-jp-advancedmd-link-underline='false']
+  .jp-MarkdownViewer
+  .jp-RenderedMarkdown
+  a:is(:link, :visited):not(:hover) {
+  text-decoration-line: none;
+}

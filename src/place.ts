@@ -28,7 +28,7 @@ import { IImageListener } from './imagereuse';
  * holds the scroll position. While it is there, that extension owns the
  * position and the place is neither kept nor corrected (ACC-COMPAT-42).
  */
-const FOREIGN_SCROLL_GUARD_ATTRIBUTE = 'data-jp-scroll-guard';
+export const FOREIGN_SCROLL_GUARD_ATTRIBUTE = 'data-jp-scroll-guard';
 
 /**
  * How many characters of a block's text tell it from its neighbours.
@@ -87,7 +87,7 @@ export interface IReadingPlaceOptions {
  * The reader's place: a block of the preview and its distance from the top of
  * the view.
  */
-interface IAnchor {
+export interface IAnchor {
   index: number;
   signature: string;
   offset: number;
@@ -444,29 +444,11 @@ export class ReadingPlace implements IDisposable, IImageListener {
       return phase.block;
     }
     const blocks = this._host.children;
-    let found: Element | null = null;
-    if (!blocks.length) {
-      found = null;
-    } else if (
-      anchor.index < blocks.length &&
-      signature(blocks[anchor.index]) === anchor.signature
-    ) {
-      found = blocks[anchor.index];
-    } else {
-      for (let d = 1; d < blocks.length && !found; d++) {
-        for (const i of [anchor.index - d, anchor.index + d]) {
-          if (
-            i >= 0 &&
-            i < blocks.length &&
-            signature(blocks[i]) === anchor.signature
-          ) {
-            found = blocks[i];
-            break;
-          }
-        }
-      }
-      found ??= blocks[Math.min(anchor.index, blocks.length - 1)];
-    }
+    const found =
+      locate(this._host, anchor) ??
+      (blocks.length
+        ? blocks[Math.min(anchor.index, blocks.length - 1)]
+        : null);
     if (phase) {
       phase.block = found;
     }
@@ -533,6 +515,36 @@ function signature(block: Element): string {
     return `i:${(img.getAttribute('src') ?? '').replace(/[?&]\d{10,}$/, '')}`;
   }
   return `e:${block.localName}`;
+}
+
+/**
+ * The block of an anchor in the current content: at the same index if it reads
+ * the same, else the nearest block that does, else none.
+ */
+export function locate(host: HTMLElement, anchor: IAnchor): Element | null {
+  const blocks = host.children;
+  if (!blocks.length) {
+    return null;
+  }
+  if (
+    anchor.index >= 0 &&
+    anchor.index < blocks.length &&
+    signature(blocks[anchor.index]) === anchor.signature
+  ) {
+    return blocks[anchor.index];
+  }
+  for (let d = 1; d < blocks.length; d++) {
+    for (const i of [anchor.index - d, anchor.index + d]) {
+      if (
+        i >= 0 &&
+        i < blocks.length &&
+        signature(blocks[i]) === anchor.signature
+      ) {
+        return blocks[i];
+      }
+    }
+  }
+  return null;
 }
 
 /**

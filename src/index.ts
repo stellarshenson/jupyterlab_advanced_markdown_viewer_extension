@@ -43,6 +43,7 @@ import { ChangeChannel } from './channel';
 import { contentOfRange, copiedContent, selectedContent } from './content';
 import { linkAddress } from './link';
 import { copiesAsImage, imageAsPng } from './image';
+import { readFormat } from './format';
 import { renderedToDomRange } from './anchor';
 import {
   COPY_ICON,
@@ -174,7 +175,7 @@ type SettingValues = Partial<Record<keyof ILiveViewSettings, unknown>>;
 /**
  * Read settings, falling back to a default for anything missing or invalid.
  *
- * The four the settings editor lists come from the user settings and the
+ * The 28 the settings editor lists come from the user settings and the
  * other seven from the server options only: the registry keeps a key the
  * schema no longer declares in its composite, so a removed setting still in a
  * user file would otherwise keep applying.
@@ -215,6 +216,7 @@ function readSettings(
       : DEFAULT_SETTINGS.highlightVisibility;
   };
   return {
+    ...readFormat(user),
     enabled: bool(user, 'enabled'),
     pollInterval: num('pollInterval'),
     fadeDuration: num('fadeDuration'),

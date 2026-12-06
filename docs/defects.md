@@ -1556,6 +1556,12 @@ Defects of the Galata suite itself
   - root-cause: 2026-11-01T11:35:49Z @kj @lumino/widgets 2.10.0, taken in the package upgrade of 963e854, calls MenuItem.isToggleable from Renderer.createItemARIA; the Commands stub at src/__tests__/wiring.spec.ts:263 implements isEnabled, isVisible and execute but no isToggleable, so each menu render throws inside lumino's exception handler
   - log: 2026-11-01T11:35:49Z @kj added
   - log: 2026-11-13T18:03:15Z @kj closed
+- [x] `DEF-TEST-174-ALPHA-WAIT` **ACC-HILITE-141 reads a highlight that is still fading** - MINOR; the dark half of the ACC-HILITE-141 case failed once in the whole-suite run: after page.theme.setDarkTheme() the test waited only for the added alpha to differ from the light 0.35 and then read 0.20 against the expected dark 0.31 while the highlight was still draining over its 30 s fade
+  - evidence: ui-tests/tests/live-view.spec.ts --grep 'is the shipped pair of each theme' passed twice in logs/galata-rulings-live-view.log: run 1 exit 0 (7.4s) and run 2 exit 0 (7.2s), after the wait became expect.poll on the added alpha close to the dark 0.31
+  - repro: ui-tests/tests/live-view.spec.ts:1386 'ACC-HILITE-141 is the shipped pair of each theme' failed once in logs/galata-format-final.log with dark added alpha 0.20 against 0.31; two isolated reruns passed (logs/galata-live-view-retry-1.log, logs/galata-live-view-retry-2.log)
+  - root-cause: 2026-12-06T13:21:13Z @kj the wait accepted any added alpha different from the light value, and a theme switch that straddles the fade drain makes that any mid-fade value
+  - log: 2026-12-06T13:21:13Z @kj added; reason: ruling 2026-12-06: wait for the settled dark value instead
+  - log: 2026-12-06T13:25:30Z @kj closed; reason: fixed: wait for the settled dark value instead of any changed value
 
 ## Documentation `DOC`
 
@@ -1568,4 +1574,32 @@ Contributor and reader documents that state a step or a fact wrongly or leave it
   - repro: Read ui-tests/README.md:32 and CONTRIBUTING.md:109: neither names jupyter-builder develop . --overwrite, which CONTRIBUTING.md:83-84 requires after each install, and neither says that make install (Makefile:217-220) installs both extras; after that install on JupyterLab 4.6.5, python -m jupyterlab.browser_check exits 1, logs/ci-check-lab465s-optional.log
   - log: 2026-10-30T23:04:59Z @kj added; reason: deferred from review round 1 of the JupyterLab 4.6.5 work; the text and the repro each name two documents and the failure
   - log: 2026-10-30T23:16:36Z @kj closed
+
+## Markdown formatting `FORMAT`
+
+Layout and typography settings of the Markdown Preview
+
+- log: 2026-12-06T12:27:33Z @kj category created
+
+- [x] `DEF-FORMAT-171-HIDDEN-PLACE` **Hidden preview loses the reading position on a formatting change** - MAJOR; A formatting setting changed while the preview is behind the Settings Editor applies to the hidden viewer but cannot keep the reader's place, because a hidden preview has no layout to measure. The block at the top of the view moves when the reader returns to the tab.
+  - evidence: ui-tests/tests/formatting.spec.ts ACC-FORMAT-229-HIDDEN also rewrites long.md with one paragraph above Heading 5 while the preview is behind the Settings Editor, waits for the hidden render, then writes paragraphSpacing: the heading stays within 2px because placeAt resolves the stored anchor through the shared locate lookup; src/__tests__/place.spec.ts covers the out-of-range index, the removed block and the block shifted one index (logs/galata-review-2.log 40/40, logs/test-review-2.log 1141/1141).
+  - repro: Open a long Markdown preview in the installed 4.6.7 lab, scroll a heading to the top, open the Settings Editor over it, set paragraphSpacing to 2 without activating the preview, then activate the preview: the heading moves (80.6px measured for paragraphSpacing 1 to 4, 117.7px for pagePadding 32 to 150).
+  - test-tags: E2E
+  - root-cause: 2026-12-06T12:27:33Z @kj keepPlace measured only at the moment of the settings change; a hidden preview has no layout, measure() returns null and the early return left the place unkept, with no anchor captured before the hide to restore on show.
+  - log: 2026-12-06T12:27:33Z @kj added
+  - log: 2026-12-06T12:27:44Z @kj closed
+  - log: 2026-12-06T12:51:13Z @kj edited evidence "ui-tests/tests/formatting.spec.ts ACC-FORMAT-229-HIDDEN passes: the heading stays within 2px after paragraphSpacing is written while the preview is behind the Settings Editor (logs/galata-review-1.log, 40/40)." -> "ui-tests/tests/formatting.spec.ts ACC-FORMAT-229-HIDDEN also rewrites long.md with one paragraph above Heading 5 while the preview is behind the Settings Editor, waits for the hidden render, then writes paragraphSpacing: the heading stays within 2px because placeAt resolves the stored anchor through the shared locate lookup; src/__tests__/place.spec.ts covers the out-of-range index, the removed block and the block shifted one index (logs/galata-review-2.log 40/40, logs/test-review-2.log 1141/1141)."; reason: review round 2 extended the case to a file rewrite while the preview is hidden
+- [x] `DEF-FORMAT-172-INLINE-LINES` **Code line spacing reaches inline code and breaks the paragraph line box** - MINOR; The Code: line spacing setting was written into core's --jp-code-line-height, which core applies to pre and every code element, so inline code took the code block line height and made the line box of the paragraph holding it taller than a plain paragraph.
+  - evidence: ui-tests/tests/formatting.spec.ts ACC-FORMAT-248-CODE-LINES passes: pre follows 1.6 while the paragraph holding inline code keeps the plain paragraph's line box; src/__tests__/format.spec.ts ACC-FORMAT-225-OVERRIDE asserts --jp-AdvancedMd-code-line-height (logs/galata-review-1.log 40/40, logs/test-review-1.log 1140/1140).
+  - repro: Open a document with inline code in the installed 4.6.7 lab and set Code: line spacing to 2: inline code computes a 28px line height among 22.4px body lines, so the paragraph holding it grows.
+  - test-tags: UNIT, E2E
+  - root-cause: 2026-12-06T12:27:44Z @kj applyFormat wrote the setting into the core variable --jp-code-line-height, which core's rule applies to pre, code and inline code alike; the setting needs a scoped custom property and a rule on pre and pre code alone.
+  - log: 2026-12-06T12:27:44Z @kj added
+  - log: 2026-12-06T12:27:45Z @kj closed
+- [x] `DEF-FORMAT-173-SETTINGS-TEXT` **Formatting settings text misstates scope and contains wording errors** - MINOR; The plugin description named only live updates, not the formatting settings; Code: block indent promised nested code blocks the rule does not indent; Tables: header alignment lacked 'to'; Tables: vertical alignment said 'lower than' for 'shorter than'; the README repeated the nested-code promise.
+  - evidence: schema/plugin.json descriptions and the README Code bullet corrected to top-level scope and the missing words; src/__tests__/schema.spec.ts ACC-FORMAT-221-EDITOR passes with the two-sentence limit (logs/test-review-1.log 1140/1140).
+  - repro: Open Settings Editor > Advanced Markdown Viewer: the top-level description mentions only file changes; set Code: block indent to 6 on a fenced block inside a list item and it keeps its zero side margin although the description says code blocks take the indent.
+  - root-cause: 2026-12-06T12:27:51Z @kj The descriptions were written before ACC-FORMAT-246 limited code block indent to top-level blocks and before the top-level description was extended for the formatting settings; three wordings were never checked against the implemented scope.
+  - log: 2026-12-06T12:27:51Z @kj added
+  - log: 2026-12-06T12:27:51Z @kj closed
 

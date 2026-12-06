@@ -608,6 +608,7 @@ User settings in schema/plugin.json
   - log: 2026-10-23T06:47:57Z @kj edited test "jest wiring.spec 'falls back to the declared defaults for a value it cannot use' with page-config values below their minimum, of the wrong type and highlightVisibility garish, and animationJitter 2 read as 1; jest schema.spec 'declares a type for every setting, agreeing with the code' over the four" -> "jest wiring.spec 'refuses a server option it cannot use and keeps the default (ACC-CONFIG-34)': page-config pollInterval 0, fadeDuration -1, wrong types and highlightVisibility garish keep DEFAULT_SETTINGS, animationJitter 2 reads as 1; wiring.spec 'falls back to the declared defaults for a value it cannot use' for the user settings; schema.spec 'declares the four settings the editor lists, each described in at most two sentences' checks each type against DEFAULT_SETTINGS"; reason: the line names three jest cases by their exact titles, which the Galata editor cases they replace no longer cover
   - log: 2026-10-23T07:17:45Z @kj edited evidence "unit test 'gives every numeric setting the lowest value the code accepts' in `src/__tests__/schema.spec.ts`, which reads the minimums from src/index.ts rather than restating them, with the three other schema tests; and the two settings-editor tests in ui-tests/tests/settings.spec.ts, which fail when the declared minimum is removed from the schema the lab serves; green on build 0.6.19" -> "jest wiring.spec 'refuses a server option it cannot use and keeps the default (ACC-CONFIG-34)' and 'falls back to the declared defaults for a value it cannot use', schema.spec 'declares the four settings the editor lists, each described in at most two sentences'; green in make test with jest 1044 of 1044 (logs/test-acc-config-211a-fix1.log); mutation M9 fails it (logs/mutation-acc-config-211b.log)"; reason: the evidence quotes three test titles exactly
 - [x] `ACC-CONFIG-211-EDITOR` **Four settings in the settings editor** - HIGH; the settings editor lists four settings for this extension, in this order: Enabled, Animate changes, Highlight changes and Note handle; each description is at most two plain sentences
+  - overridden-by: ACC-FORMAT-221-EDITOR
   - evidence: jest schema.spec 'declares the four settings the editor lists, each described in at most two sentences' PASS src/__tests__/schema.spec.ts, Tests: 1130 passed, 1130 total (logs/test-review-r9b.log); Galata 'ACC-CONFIG-211-EDITOR lists four settings' tests/settings.spec.ts:96:7 passed (logs/galata-review-r9b-settings.log)
   - test: jest schema.spec 'declares the four settings the editor lists, each described in at most two sentences' asserts the keys enabled, animation, highlight and author in order, their titles and the sentence count; Galata settings.spec 'ACC-CONFIG-211-EDITOR lists four settings' reads the four keys and titles in the editor
   - test-tags: UNIT, E2E
@@ -2190,4 +2191,332 @@ Verdicts of adversarial review on the behaviour and the architecture of a change
   - test-tags: REVIEW
   - log: 2026-10-16T12:06:15Z @kj added; reason: the review gate of the green dot change, in the form of ACC-REVIEW-209
   - log: 2026-10-16T12:06:20Z @kj closed; reason: quotes the status, the counts per round, the owner decision, the finding left standing and both verdict lines of the architect lens
+
+## Markdown formatting `FORMAT`
+
+User settings for the layout and typography of rendered Markdown in the viewer, applied over the theme; colours stay with the theme
+
+- log: 2026-12-05T21:17:27Z @kj category created
+
+- [x] `ACC-FORMAT-221-EDITOR` **Formatting settings in the settings editor** - HIGH; the settings editor lists the 24 formatting settings after Note handle; each title opens with its group: Page, Paragraphs, Headings, Lists, Code, Images, Tables, Links, Block quotes or Task lists; each description is at most two plain sentences
+  - evidence: make test (logs/test-format-verify.log): 20 suites, 1140/1140 jest passed; Galata verify (logs/galata-format-verify.log): 39 passed (1.8m); both ACC-FORMAT-221-EDITOR tests passed.
+  - test-tags: UNIT, E2E
+  - overrides: ACC-CONFIG-211-EDITOR - 28 settings since the formatting settings
+  - test: src/__tests__/schema.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in order, each described in at most two sentences; src/__tests__/format.spec.ts: ACC-FORMAT-221-EDITOR reads a formatting value for every declared setting; ui-tests/tests/settings.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in their groups
+  - log: 2026-12-05T21:17:27Z @kj added
+  - log: 2026-12-06T11:46:22Z @kj edited test "jest schema.spec reads the 28 keys in order, the title groups and the sentence count; Galata reads the titles in the settings editor" -> "src/__tests__/schema.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in order, each described in at most two sentences; src/__tests__/format.spec.ts: ACC-FORMAT-221-EDITOR reads a formatting value for every declared setting; ui-tests/tests/settings.spec.ts: ACC-FORMAT-221-EDITOR lists the 28 settings in their groups"
+  - log: 2026-12-06T11:46:23Z @kj edited test-tags added "UNIT, E2E"
+  - log: 2026-12-06T11:46:23Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-222-RANGES` **Ranges and choices are declared** - MEDIUM; the schema declares a minimum and maximum for every number setting and the choices for every choice setting, so the settings editor refuses a value outside them
+  - evidence: make test (logs/test-format-verify.log): 20 suites, 1140/1140 jest passed; this test passed.
+  - test-tags: UNIT
+  - test: src/__tests__/schema.spec.ts: ACC-FORMAT-222-RANGES declares a minimum and maximum for every number setting and the choices for every choice setting
+  - log: 2026-12-05T21:17:27Z @kj added
+  - log: 2026-12-06T11:46:23Z @kj edited test "jest schema.spec asserts minimum, maximum or enum on each of the 24 formatting keys" -> "src/__tests__/schema.spec.ts: ACC-FORMAT-222-RANGES declares a minimum and maximum for every number setting and the choices for every choice setting"
+  - log: 2026-12-06T11:46:24Z @kj edited test-tags added "UNIT"
+  - log: 2026-12-06T11:46:24Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-223-INVALID` **Edge: invalid value in the settings file** - MEDIUM; a formatting value outside its range or choices, written by hand into the user settings file, makes JupyterLab's settings registry reject the whole user settings file before this extension sees it, so every user setting falls back to default until the file is fixed and the page is reloaded; the range and choice check in readFormat is the guard for a direct caller, and the Settings Editor itself refuses an invalid value
+  - evidence: make test (logs/test-format-verify.log): 20 suites, 1140/1140 jest passed; this test passed; readFormat is the exact reader readSettings uses for the 24 formatting keys (src/index.ts spreads readFormat(user) first).
+  - test-tags: UNIT
+  - test: src/__tests__/format.spec.ts: ACC-FORMAT-223-INVALID guards a direct caller against a value outside its range or choices
+  - log: 2026-12-05T21:17:28Z @kj added
+  - log: 2026-12-06T11:46:25Z @kj edited test "jest wiring.spec: pagePadding -5 and tableAlignment diagonal read as 32 and left" -> "src/__tests__/format.spec.ts: ACC-FORMAT-223-INVALID applies the default to a value outside its range or choices"
+  - log: 2026-12-06T11:46:25Z @kj edited test-tags added "UNIT"
+  - log: 2026-12-06T11:46:25Z @kj closed: verified by build-verify
+  - log: 2026-12-06T13:21:00Z @kj edited text "a formatting value outside its range or choices, written by hand into the user settings file, applies that setting's default" -> "a formatting value outside its range or choices, written by hand into the user settings file, makes JupyterLab's settings registry reject the whole user settings file before this extension sees it, so every user setting falls back to default until the file is fixed and the page is reloaded; the range and choice check in readFormat is the guard for a direct caller, and the Settings Editor itself refuses an invalid value"; test "src/__tests__/format.spec.ts: ACC-FORMAT-223-INVALID applies the default to a value outside its range or choices" -> "src/__tests__/format.spec.ts: ACC-FORMAT-223-INVALID guards a direct caller against a value outside its range or choices"; reason: ruling 2026-12-06: state the whole-file reset, the guard serves direct callers
+- [x] `ACC-FORMAT-224-DEFAULTS` **Defaults keep today's look** - CRITICAL; with every formatting setting at its default, the preview under JupyterLab Light computes the same layout and typography as core JupyterLab 4.6, except tables, which sit at the left edge of the text column
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed (1.8m); this test passed, asserting the core 4.6 padding, margins, font sizes, weights, line heights and table left edge under JupyterLab Light.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-224-DEFAULTS keeps the core layout at every default, with tables at the left edge
+  - log: 2026-12-05T21:17:28Z @kj added
+  - log: 2026-12-06T11:46:26Z @kj edited test "Galata: open a fixture holding every element, assert computed margin, padding, font-size, line-height, font-weight and text-align equal the core values recorded in the test" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-224-DEFAULTS keeps the core layout at every default, with tables at the left edge"
+  - log: 2026-12-06T11:46:26Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:26Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-225-OVERRIDE` **Settings win over the theme** - CRITICAL; inside the Markdown viewer each formatting setting wins over the active theme's rule for the same property, under JupyterLab Light, JupyterLab Dark and the five sibling themes
+  - evidence: make test (logs/test-format-verify.log): 1140/1140 jest passed; Galata verify (logs/galata-format-verify.log): 39 passed, including the seven-theme run; both tests passed.
+  - test-tags: UNIT, E2E
+  - test: src/__tests__/format.spec.ts: ACC-FORMAT-225-OVERRIDE writes every choice as an attribute and every number as a custom property; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-225-OVERRIDE wins over each theme under all seven themes
+  - mechanism: 2026-12-05T21:17:29Z @kj choice settings become data-jp-advancedmd-* attributes and number settings become --jp-AdvancedMd-* custom properties on the Markdown document widget node; style/base.css rules select through .jp-MarkdownViewer .jp-RenderedMarkdown above the core and theme specificity and carry the core value as the var() fallback
+  - log: 2026-12-05T21:17:29Z @kj added
+  - log: 2026-12-06T11:46:27Z @kj edited test "Galata per theme: set tableAlignment right, blockquoteIndent 1 and paragraphSpacing 2, assert the computed margins" -> "src/__tests__/format.spec.ts: ACC-FORMAT-225-OVERRIDE writes every choice as an attribute and every number as a custom property; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-225-OVERRIDE wins over each theme under all seven themes"
+  - log: 2026-12-06T11:46:27Z @kj edited test-tags added "UNIT, E2E"
+  - log: 2026-12-06T11:46:27Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-226-VIEWER-ONLY` **Viewer only** - HIGH; formatting settings change the Markdown viewer only; notebook Markdown cells and HTML outputs such as pandas DataFrames keep the theme's formatting
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, the notebook cell table keeping its theme margins while the viewer table moves right.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-226-VIEWER-ONLY leaves a notebook Markdown cell to the theme
+  - log: 2026-12-05T21:17:29Z @kj added
+  - log: 2026-12-06T11:46:28Z @kj edited test "Galata: set tableAlignment right, assert a table in a notebook Markdown cell keeps its theme margin-left" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-226-VIEWER-ONLY leaves a notebook Markdown cell to the theme"
+  - log: 2026-12-06T11:46:28Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:29Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-227-NO-COLOUR` **No colour** - HIGH; no formatting rule declares a colour, a background, a border colour, or a shorthand that resets one; colours stay the theme's
+  - evidence: make test (logs/test-format-verify.log): 1140/1140 jest passed; this test passed; an independent scan of the 44 declarations in the formatting section found no colour property, no colour-resetting shorthand and no !important in any declaration.
+  - test-tags: UNIT
+  - test: src/__tests__/format.spec.ts: ACC-FORMAT-227-NO-COLOUR declares no colour, background, border colour or colour-resetting shorthand
+  - log: 2026-12-05T21:17:29Z @kj added
+  - log: 2026-12-06T11:46:29Z @kj edited test "jest reads the formatting rules of style/base.css and asserts no color, background, border-color, border shorthand or text-decoration shorthand" -> "src/__tests__/format.spec.ts: ACC-FORMAT-227-NO-COLOUR declares no colour, background, border colour or colour-resetting shorthand"
+  - log: 2026-12-06T11:46:29Z @kj edited test-tags added "UNIT"
+  - log: 2026-12-06T11:46:30Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-228-LIVE` **A change applies without a reload** - HIGH; a changed formatting setting restyles every open Markdown viewer at once, without a reload
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, both open viewers reading 64px.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-228-LIVE restyles every open viewer at once without a reload
+  - log: 2026-12-05T21:17:30Z @kj added
+  - log: 2026-12-06T11:46:30Z @kj edited test "Galata: two viewers open, change pagePadding to 64, assert both computed paddings read 64px" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-228-LIVE restyles every open viewer at once without a reload"
+  - log: 2026-12-06T11:46:31Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:31Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-229-SCROLL` **Edge: reading position kept on a setting change** - MEDIUM; after a formatting setting change, the block at the top of the viewer stays at the top
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, Heading 5 staying within 2px after paragraphSpacing changed to 2.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-229-SCROLL keeps the block at the top of the viewer in place
+  - log: 2026-12-05T21:17:30Z @kj added
+  - log: 2026-12-06T11:46:32Z @kj edited test "Galata: scroll heading 5 to the top, set paragraphSpacing 2, assert heading 5 within 2px of the viewer top" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-229-SCROLL keeps the block at the top of the viewer in place"
+  - log: 2026-12-06T11:46:32Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:32Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-230-NO-NODES` **Edge: finding pictures adds no nodes** - HIGH; finding the pictures for imageAlignment changes attributes only; the rendered view keeps the same direct children and the same heading text and ids
+  - evidence: make test (logs/test-format-verify.log): 1140/1140 jest passed; this test passed; markFigures in src/format.ts calls setAttribute only.
+  - test-tags: UNIT
+  - test: src/__tests__/format.spec.ts: ACC-FORMAT-230-NO-NODES marks image-only paragraphs without adding, removing or rewriting a node
+  - log: 2026-12-05T21:17:31Z @kj added
+  - log: 2026-12-06T11:46:33Z @kj edited test "jest: render a fixture with images, compare the direct children and heading ids before and after" -> "src/__tests__/format.spec.ts: ACC-FORMAT-230-NO-NODES marks image-only paragraphs without adding, removing or rewriting a node"
+  - log: 2026-12-06T11:46:33Z @kj edited test-tags added "UNIT"
+  - log: 2026-12-06T11:46:34Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-231-PAGE-PADDING` **Page padding** - HIGH; pagePadding, in px from 0 to 200, default 32, sets the space between the pane edge and the text on all four sides
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-231-PAGE-PADDING sets 64px on all four sides
+  - log: 2026-12-05T21:17:31Z @kj added
+  - log: 2026-12-06T11:46:34Z @kj edited test "Galata: set 64, assert computed padding 64px on all four sides of the rendered node" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-231-PAGE-PADDING sets 64px on all four sides"
+  - log: 2026-12-06T11:46:34Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:35Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-232-PADDING-LINEWIDTH` **Edge: page padding with the core line width** - MEDIUM; while the core Markdown Preview lineWidth is set, lineWidth sets the left and right space and pagePadding sets only the top and bottom
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, top and bottom 64px while the inline calc(50% - 30ch) side padding stood.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-232-PADDING-LINEWIDTH leaves the side space to the core line width
+  - log: 2026-12-05T21:17:32Z @kj added
+  - log: 2026-12-06T11:46:35Z @kj edited test "Galata: lineWidth 60 and pagePadding 64, assert top padding 64px and left padding equal to core's centred column" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-232-PADDING-LINEWIDTH leaves the side space to the core line width"
+  - log: 2026-12-06T11:46:36Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:36Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-233-PARA-SPACING` **Paragraph spacing** - HIGH; paragraphSpacing, in em from 0 to 4, default 1, sets the gap below each paragraph and the gaps core sets to 1em around top-level lists, tables, images, horizontal rules and block quotes
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed for p, ul, table, hr and blockquote.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-233-PARA-SPACING sets every 1em block gap to 2em
+  - log: 2026-12-05T21:17:32Z @kj added
+  - log: 2026-12-06T11:46:36Z @kj edited test "Galata: set 2, assert 2em margin-bottom on p, top-level ul and table, and 2em margins on hr and blockquote" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-233-PARA-SPACING sets every 1em block gap to 2em"
+  - log: 2026-12-06T11:46:37Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:37Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-234-PARA-LAST` **Edge: the last block keeps half a gap** - MEDIUM; the last top-level paragraph, list, table, image, rule or block quote keeps core's 0.5em below it at any paragraphSpacing
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, the last paragraph keeping 0.5em at paragraphSpacing 3.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-234-PARA-LAST keeps half a gap below the last block
+  - log: 2026-12-05T21:17:33Z @kj added
+  - log: 2026-12-06T11:46:37Z @kj edited test "Galata: set paragraphSpacing 3, assert margin-bottom 0.5em on the last paragraph" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-234-PARA-LAST keeps half a gap below the last block"
+  - log: 2026-12-06T11:46:38Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:38Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-235-PARA-NESTED` **Edge: nested lists and code blocks keep core gaps** - MEDIUM; paragraphSpacing leaves nested lists at 0 and code blocks at 1.5em
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-235-PARA-NESTED leaves nested lists at 0 and code at 1.5em
+  - log: 2026-12-05T21:17:33Z @kj added
+  - log: 2026-12-06T11:46:38Z @kj edited test "Galata: set paragraphSpacing 3, assert margin 0 on a nested ul and 1.5em on a pre" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-235-PARA-NESTED leaves nested lists at 0 and code at 1.5em"
+  - log: 2026-12-06T11:46:39Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:39Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-236-PARA-ALIGN` **Paragraph alignment** - MEDIUM; paragraphAlign, left, right or justify, default left, aligns the text of paragraphs
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed for all three choices.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-236-PARA-ALIGN aligns paragraphs left, right and justify
+  - log: 2026-12-05T21:17:34Z @kj added
+  - log: 2026-12-06T11:46:39Z @kj edited test "Galata: set each value, assert computed text-align on p" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-236-PARA-ALIGN aligns paragraphs left, right and justify"
+  - log: 2026-12-06T11:46:40Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:40Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-237-HEADING-ABOVE` **Space above headings** - HIGH; headingSpacingAbove, in em from 0 to 4, default 1.2, sets the space above each heading; a heading that is the first block keeps half of it, as in core
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-237-HEADING-ABOVE sets 2em above a heading and 1em on a first-block heading
+  - log: 2026-12-05T21:17:34Z @kj added
+  - log: 2026-12-06T11:46:40Z @kj edited test "Galata: set 2, assert margin-top 2em on h2 and 1em on a first-block h1" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-237-HEADING-ABOVE sets 2em above a heading and 1em on a first-block heading"
+  - log: 2026-12-06T11:46:41Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:41Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-238-HEADING-BELOW` **Space below headings** - HIGH; headingSpacingBelow, in em from 0 to 4, default 0.8, sets the space between a heading and the block under it; a heading that is the last block keeps half of it, as in core
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-238-HEADING-BELOW sets 1.6em below a heading and half on a last-block heading
+  - log: 2026-12-05T21:17:35Z @kj added
+  - log: 2026-12-06T11:46:42Z @kj edited test "Galata: set 1.6, assert margin-bottom 1.6em on h2 and 0.8em on a last-block heading" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-238-HEADING-BELOW sets 1.6em below a heading and half on a last-block heading"
+  - log: 2026-12-06T11:46:42Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:42Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-239-HEADING-JUMP` **Edge: anchor jump uses the heading space** - MEDIUM; a jump to a heading anchor stops with the heading headingSpacingAbove below the top of the viewer
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, scroll-margin-top following the setting.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-239-HEADING-JUMP stops a heading jump at the heading space
+  - log: 2026-12-05T21:17:35Z @kj added
+  - log: 2026-12-06T11:46:43Z @kj edited test "Galata: set headingSpacingAbove 2, open the document with a heading hash, assert the heading top 2em below the viewer top" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-239-HEADING-JUMP stops a heading jump at the heading space"
+  - log: 2026-12-06T11:46:43Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:43Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-240-HEADING-SCALE` **Heading size step** - MEDIUM; headingScale, from 1 to 2, default 1.2, sets h4 to headingScale times the text size and each level above it to headingScale times the level below
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, h4 to h1 at 1.5, 2.25, 3.375 and 5.0625 times the text.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-240-HEADING-SCALE sets each level one step above the next
+  - log: 2026-12-05T21:17:36Z @kj added
+  - log: 2026-12-06T11:46:44Z @kj edited test "Galata: set 1.5, assert h4 1.5em, h3 2.25em, h2 3.375em, h1 5.0625em" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-240-HEADING-SCALE sets each level one step above the next"
+  - log: 2026-12-06T11:46:44Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:44Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-241-HEADING-WEIGHT` **Heading weight** - MEDIUM; headingWeight, from 100 to 900 in steps of 100, default 500, sets the font-weight of every heading
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed on h1 to h6.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-241-HEADING-WEIGHT sets the weight of every heading
+  - log: 2026-12-05T21:17:36Z @kj added
+  - log: 2026-12-06T11:46:45Z @kj edited test "Galata: set 700, assert computed font-weight 700 on h1 to h6" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-241-HEADING-WEIGHT sets the weight of every heading"
+  - log: 2026-12-06T11:46:45Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:45Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-242-LIST-INDENT` **List indent** - HIGH; listIndent, in em from 0 to 6, default 2, sets the indent of each list level; 0 keeps the smallest gutter that shows the markers
+  - mechanism: 2026-12-06T13:21:02Z @kj the list padding rule keeps the larger of listIndent and 1.5em, so a setting of 0 still leaves room for the markers and the default 2em look is unchanged
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed for ul, ol and a nested ul.
+  - test-tags: UNIT, E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT sets the indent of every list level; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT keeps a marker gutter at pagePadding 0 and listIndent 0; src/__tests__/format.spec.ts: ACC-FORMAT-242-LIST-INDENT keeps a marker gutter at listIndent 0
+  - log: 2026-12-05T21:17:36Z @kj added
+  - log: 2026-12-06T11:46:46Z @kj edited test "Galata: set 3, assert padding-left 3em on ul and ol and on a nested ul" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT sets the indent of every list level"
+  - log: 2026-12-06T11:46:46Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:47Z @kj closed: verified by build-verify
+  - log: 2026-12-06T13:21:01Z @kj edited text "listIndent, in em from 0 to 6, default 2, sets the indent of each list level" -> "listIndent, in em from 0 to 6, default 2, sets the indent of each list level; 0 keeps the smallest gutter that shows the markers"; test "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT sets the indent of every list level" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT sets the indent of every list level; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-242-LIST-INDENT keeps a marker gutter at pagePadding 0 and listIndent 0; src/__tests__/format.spec.ts: ACC-FORMAT-242-LIST-INDENT keeps a marker gutter at listIndent 0"; test-tags "E2E" -> "UNIT, E2E"
+- [x] `ACC-FORMAT-243-LIST-GAP` **List item spacing** - HIGH; listItemSpacing, in em from 0 to 2, default 0, sets the gap between the items of a list
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-243-LIST-GAP sets the gap between list items
+  - log: 2026-12-05T21:17:43Z @kj added
+  - log: 2026-12-06T11:46:47Z @kj edited test "Galata: set 0.5, assert margin-top 0.5em on the second li" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-243-LIST-GAP sets the gap between list items"
+  - log: 2026-12-06T11:46:48Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:48Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-244-TASK-MARKER` **Task list marker** - MEDIUM; taskListMarker, bullet or checkbox, default bullet; checkbox removes the bullet in front of a task list item, so the checkbox alone marks it
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, the task item none and the plain item disc.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-244-TASK-MARKER removes the bullet of a task item
+  - log: 2026-12-05T21:17:44Z @kj added
+  - log: 2026-12-06T11:46:49Z @kj edited test "Galata: set checkbox, assert list-style-type none on a task li and disc on a plain li" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-244-TASK-MARKER removes the bullet of a task item"
+  - log: 2026-12-06T11:46:49Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:49Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-245-CODE-WRAP` **Code line wrapping** - HIGH; codeWrap, wrap or scroll, default wrap; scroll keeps each code line on one line and gives the code block a horizontal scrollbar
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, pre and scrollWidth above clientWidth.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-245-CODE-WRAP keeps a long line on one line with a scrollbar
+  - log: 2026-12-05T21:17:44Z @kj added
+  - log: 2026-12-06T11:46:50Z @kj edited test "Galata: set scroll, assert white-space pre and scrollWidth above clientWidth on a pre holding a 300-character line" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-245-CODE-WRAP keeps a long line on one line with a scrollbar"
+  - log: 2026-12-06T11:46:50Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:51Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-246-CODE-INDENT` **Code block indent** - MEDIUM; codeBlockIndent, in em from 0 to 6, default 2, sets the left and right indent of top-level code blocks
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, margins 0 and the 1.5em top and bottom kept.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-246-CODE-INDENT sets the side indent of a top-level code block
+  - log: 2026-12-05T21:17:45Z @kj added
+  - log: 2026-12-06T11:46:51Z @kj edited test "Galata: set 0, assert margin-left and margin-right 0 on a top-level pre" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-246-CODE-INDENT sets the side indent of a top-level code block"
+  - log: 2026-12-06T11:46:51Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:52Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-247-CODE-SIZE` **Code size** - MEDIUM; codeSize, from 0.7 to 1.5, default 1, sets the size of code blocks and inline code as a multiple of the text around them
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed for pre and inline code.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-247-CODE-SIZE sets code to 0.9 times the text around it
+  - log: 2026-12-05T21:17:45Z @kj added
+  - log: 2026-12-06T11:46:52Z @kj edited test "Galata: set 0.9, assert pre and inline code font-size 0.9 times the paragraph font-size" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-247-CODE-SIZE sets code to 0.9 times the text around it"
+  - log: 2026-12-06T11:46:53Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:53Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-248-CODE-LINES` **Code line spacing** - MEDIUM; codeLineHeight, from 1 to 2, default 1.3077, sets the line spacing inside code blocks
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed at 1.6.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-248-CODE-LINES sets the line spacing inside code blocks
+  - log: 2026-12-05T21:17:46Z @kj added
+  - log: 2026-12-06T11:46:54Z @kj edited test "Galata: set 1.6, assert computed line-height 1.6 times the font-size on pre" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-248-CODE-LINES sets the line spacing inside code blocks"
+  - log: 2026-12-06T11:46:54Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:54Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-249-IMAGE-ALIGN` **Image alignment** - HIGH; imageAlignment, left, center or right, default left, aligns a paragraph that holds only images or linked images
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, the marked paragraph placed centre then right.
+  - test-tags: UNIT, E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN centres and right-aligns a standing picture; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN right-aligns a raw-HTML picture paragraph with an align attribute; src/__tests__/format.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN marks a raw-HTML picture paragraph with an align attribute
+  - mechanism: 2026-12-06T13:21:01Z @kj after each render the extension writes data-jp-advancedmd-figure on top-level paragraphs whose only content is images or links holding only an image, including a raw-HTML p carrying an align attribute; text-align on those paragraphs places the images
+  - log: 2026-12-05T21:17:46Z @kj added
+  - log: 2026-12-06T11:46:55Z @kj edited test "Galata: set center then right, assert an image-only paragraph's image is centred, then flush right" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN centres and right-aligns a standing picture"
+  - log: 2026-12-06T11:46:55Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:55Z @kj closed: verified by build-verify
+  - log: 2026-12-06T13:21:01Z @kj mechanism updated "2026-12-05T21:17:46Z @kj after each render the extension writes data-jp-advancedmd-figure on top-level paragraphs whose only content is images or links holding only an image; text-align on those paragraphs places the images; a raw-HTML p with an align attribute is skipped" -> "after each render the extension writes data-jp-advancedmd-figure on top-level paragraphs whose only content is images or links holding only an image, including a raw-HTML p carrying an align attribute; text-align on those paragraphs places the images"
+  - log: 2026-12-06T13:21:01Z @kj edited test "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN centres and right-aligns a standing picture" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN centres and right-aligns a standing picture; ui-tests/tests/formatting.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN right-aligns a raw-HTML picture paragraph with an align attribute; src/__tests__/format.spec.ts: ACC-FORMAT-249-IMAGE-ALIGN marks a raw-HTML picture paragraph with an align attribute"; test-tags "E2E" -> "UNIT, E2E"
+- [x] `ACC-FORMAT-250-IMAGE-INLINE` **Edge: images in text, tables, lists and quotes stay** - MEDIUM; an image that shares its paragraph with text, or sits in a table cell, list item or block quote, is not moved by imageAlignment
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, all four offsets unchanged.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-250-IMAGE-INLINE leaves pictures beside text, in cells, lists and quotes
+  - log: 2026-12-05T21:17:47Z @kj added
+  - log: 2026-12-06T11:46:56Z @kj edited test "Galata: set right, assert those four images keep their left offset" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-250-IMAGE-INLINE leaves pictures beside text, in cells, lists and quotes"
+  - log: 2026-12-06T11:46:56Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:56Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-251-IMAGE-WIDTH` **Image maximum width** - HIGH; imageMaxWidth, in percent from 1 to 100, default 100, sets the largest image width as a share of the text column; the aspect ratio is kept
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, half the column and the height scaled.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-251-IMAGE-WIDTH halves the picture width and keeps its aspect ratio
+  - log: 2026-12-05T21:17:47Z @kj added
+  - log: 2026-12-06T11:46:57Z @kj edited test "Galata: set 50, assert a wide image's width is half the column and its height scaled" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-251-IMAGE-WIDTH halves the picture width and keeps its aspect ratio"
+  - log: 2026-12-06T11:46:57Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:58Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-252-TABLE-ALIGN` **Table alignment** - HIGH; tableAlignment, left, center or right, default left, places tables at the left edge, the centre or the right edge of the text column; core centres them
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed for all three choices.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-252-TABLE-ALIGN places a table left, centre and right
+  - mechanism: 2026-12-05T21:17:48Z @kj left is margin-left 0 and margin-right auto, so a table in a block quote sits at the quote's text edge; center is auto on both sides; right is margin-left auto and margin-right 0
+  - log: 2026-12-05T21:17:48Z @kj added
+  - log: 2026-12-06T11:46:58Z @kj edited test "Galata: set each value, assert the table's left and right offsets in the column" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-252-TABLE-ALIGN places a table left, centre and right"
+  - log: 2026-12-06T11:46:58Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:46:59Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-253-TABLE-TEXT` **Table text size** - MEDIUM; tableTextSize, interface or body, default interface, the 13px of core; body sets table text to the document text size
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, 13px interface then 18px body against core fontSize 18.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-253-TABLE-TEXT sets table text to the document size on request
+  - log: 2026-12-05T21:17:48Z @kj added
+  - log: 2026-12-06T11:46:59Z @kj edited test "Galata: set body with core fontSize 18, assert td font-size 18px" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-253-TABLE-TEXT sets table text to the document size on request"
+  - log: 2026-12-06T11:46:59Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:00Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-254-TABLE-PADDING` **Table cell padding** - MEDIUM; tableCellPadding, in em from 0 to 2, default 0.5, sets the space inside table cells
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed on td and th.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-254-TABLE-PADDING sets 1em inside table cells
+  - log: 2026-12-05T21:17:49Z @kj added
+  - log: 2026-12-06T11:47:00Z @kj edited test "Galata: set 1, assert padding 1em on td and th" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-254-TABLE-PADDING sets 1em inside table cells"
+  - log: 2026-12-06T11:47:00Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:01Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-255-TABLE-WIDTH` **Table width** - MEDIUM; tableWidth, auto or full, default auto; full makes every table as wide as the text column
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, table width equal to the column.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-255-TABLE-WIDTH makes a table as wide as the text column
+  - log: 2026-12-05T21:17:49Z @kj added
+  - log: 2026-12-06T11:47:01Z @kj edited test "Galata: set full, assert table width equals the column width" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-255-TABLE-WIDTH makes a table as wide as the text column"
+  - log: 2026-12-06T11:47:02Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:02Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-256-HEADER-ALIGN` **Table header alignment** - MEDIUM; tableHeaderAlign, left, center or right, default center, aligns header cells of columns with no alignment in the Markdown; a column written with :--, :-: or --: keeps its own alignment
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, the plain th left and the --: th right.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-256-HEADER-ALIGN aligns plain header cells and keeps column alignment
+  - log: 2026-12-05T21:17:50Z @kj added
+  - log: 2026-12-06T11:47:02Z @kj edited test "Galata: set left, assert text-align left on a plain th and right on a --: th" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-256-HEADER-ALIGN aligns plain header cells and keeps column alignment"
+  - log: 2026-12-06T11:47:03Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:03Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-257-TABLE-VALIGN` **Table cell vertical alignment** - MEDIUM; tableCellVerticalAlign, middle or top, default middle, sets the vertical position of text in a cell shorter than its row
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-257-TABLE-VALIGN aligns cell text to the top
+  - log: 2026-12-05T21:17:50Z @kj added
+  - log: 2026-12-06T11:47:03Z @kj edited test "Galata: set top, assert vertical-align top on td" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-257-TABLE-VALIGN aligns cell text to the top"
+  - log: 2026-12-06T11:47:04Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:04Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-258-QUOTE-INDENT` **Block quote indent** - MEDIUM; blockquoteIndent, in em from 0 to 6, default 2, sets the left and right indent of block quotes
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed on both margins.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-258-QUOTE-INDENT sets the block quote indent to 0.5em
+  - log: 2026-12-05T21:17:51Z @kj added
+  - log: 2026-12-06T11:47:04Z @kj edited test "Galata: set 0.5, assert margin-left and margin-right 0.5em on blockquote" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-258-QUOTE-INDENT sets the block quote indent to 0.5em"
+  - log: 2026-12-06T11:47:05Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:05Z @kj closed: verified by build-verify
+- [x] `ACC-FORMAT-259-LINK-UNDERLINE` **Link underline** - HIGH; linkUnderline, default false as in core; true underlines every link in the viewer
+  - evidence: Galata verify (logs/galata-format-verify.log): 39 passed; this test passed, text-decoration-line underline and the :visited selector present.
+  - test-tags: E2E
+  - test: ui-tests/tests/formatting.spec.ts: ACC-FORMAT-259-LINK-UNDERLINE underlines every link at rest
+  - log: 2026-12-05T21:17:52Z @kj added
+  - log: 2026-12-06T11:47:05Z @kj edited test "Galata: set true, assert text-decoration-line underline on a:link and a:visited" -> "ui-tests/tests/formatting.spec.ts: ACC-FORMAT-259-LINK-UNDERLINE underlines every link at rest"
+  - log: 2026-12-06T11:47:06Z @kj edited test-tags added "E2E"
+  - log: 2026-12-06T11:47:06Z @kj closed: verified by build-verify
 

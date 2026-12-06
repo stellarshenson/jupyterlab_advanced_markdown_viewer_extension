@@ -1404,9 +1404,12 @@ test.describe('the strength of the change highlights', () => {
     expect(light.removed).toBeCloseTo(0.31, 2);
 
     await page.theme.setDarkTheme();
+    // Settle on the dark value itself: a wait for any value unlike the light
+    // one reads a span that is still draining when the theme switch straddles
+    // the fade (DEF-TEST-174-ALPHA-WAIT).
     await expect
       .poll(async () => (await highlightAlphas(page)).added)
-      .not.toBe(light.added);
+      .toBeCloseTo(0.31, 2);
     const dark = await highlightAlphas(page);
     expect(dark.added).toBeCloseTo(0.31, 2);
     expect(dark.removed).toBeCloseTo(0.29, 2);

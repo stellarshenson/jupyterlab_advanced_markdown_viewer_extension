@@ -126,7 +126,7 @@ rules:
 - **One scroll guard**, installed on the `rendered` signal, passive while the switch-tab scrolling fix
   guard is live and scheduled after the TOC fix hash scroll
 - **Tab cue through `widget.title.className`**, never inline styles on the tab node
-- **CSS namespace `jp-AdvancedMd-*`**, setting only `background-color` and `transition`
+- **CSS namespace `jp-AdvancedMd-*`** - change decorations set only `background-color` and `transition`; the Markdown formatting settings set layout and typography inside the Markdown document widget through `data-jp-advancedmd-*` attributes and `--jp-AdvancedMd-*` custom properties, and never a colour
 - **Sibling changes the feature needs** (each is a `COMPAT` criterion): TOC fix scrolls only when the
   hash changed; switch-tab scrolling fix exposes a guard-active signal; refresh view prompts on a dirty
   model; export reads the on-screen source or forces a save. Edit those siblings only with the
