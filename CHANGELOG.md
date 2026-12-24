@@ -2,6 +2,17 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.50] - 2026-12-24
+
+### Changed
+
+- The minimum JupyterLab version is now 4.7.0, before it was 4.6
+- Upgrade to extension template v4.7.0 and Makefile 1.50
+
+### Fixed
+
+- Copy Content writes the clipboard inside the click; since 1.0.48 it wrote later, and the browser could refuse it
+
 ## [1.0.48] - 2026-12-06
 
 ### Changed
