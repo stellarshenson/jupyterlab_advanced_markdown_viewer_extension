@@ -1669,6 +1669,18 @@ describe('the plugin', () => {
       );
     });
 
+    it('writes the clipboard inside the click that chose Copy Content (DEF-COPY-175)', async () => {
+      const lab = await start(MARKED);
+      lab.widget.render(MARKED_HTML);
+      const copied = Clipboard.copyToSystem as jest.Mock;
+      copied.mockClear();
+
+      lab.openedOver(lab.widget.rendered);
+      const done = lab.commands.execute(COMMANDS.copyContent);
+      expect(copied).toHaveBeenCalledTimes(1);
+      await done;
+    });
+
     it('copies only the passage the reader selected (DEF-COPY-99)', async () => {
       const lab = await start(SOURCE);
       lab.widget.render(

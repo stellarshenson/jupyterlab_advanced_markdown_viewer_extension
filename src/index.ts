@@ -41,10 +41,14 @@ import { Menu } from '@lumino/widgets';
 
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { ChangeChannel } from './channel';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- the copy must run inside the click
+import { contentOfRange, copiedContent, selectedContent } from './content';
 import { linkAddress } from './link';
 import { copiesAsImage, imageAsPng } from './image';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import { readFormat } from './format';
+// eslint-disable-next-line jupyter/prefer-lazy-imports -- the copy must run inside the click
+import { renderedToDomRange } from './anchor';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activate needs it at once
 import {
   COPY_ICON,
@@ -518,7 +522,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       icon: COPY_ICON,
       describedBy: { args: { type: 'object', properties: {} } },
       isEnabled: () => preview() !== null,
-      execute: async () => {
+      execute: () => {
         const attachment = preview();
         // Where the reader's selection is, read before anything disturbs it:
         // completeTyping below writes whole values into the typed nodes, which
@@ -534,10 +538,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
         if (!root) {
           return;
         }
-        const [
-          { renderedToDomRange },
-          { selectedContent, contentOfRange, copiedContent }
-        ] = await Promise.all([import('./anchor'), import('./content')]);
         // The reader's selection is what they asked for; the whole document is
         // the answer only when there is nothing in the selection it can copy
         // (DEF-COPY-99, DEF-COPY-104). The browser loses that selection in
