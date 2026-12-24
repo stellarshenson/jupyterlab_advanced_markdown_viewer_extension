@@ -281,7 +281,7 @@ export async function select(
       const roots = Array.from(
         document.querySelectorAll<HTMLElement>('.jp-RenderedMarkdown')
       );
-      const root = roots.find(node => node.offsetParent !== null) ?? roots[0];
+      const root = roots.find(node => node.checkVisibility()) ?? roots[0];
       if (!root) {
         throw new Error('no rendered Markdown is on screen');
       }

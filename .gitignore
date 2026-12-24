@@ -135,3 +135,6 @@ logs/*
 tmp/
 graphify-out/
 !logs/README.md
+
+# Run output
+logs/

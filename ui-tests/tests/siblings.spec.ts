@@ -780,6 +780,10 @@ test.describe('the switch-tab scrolling fix sibling', () => {
     tmpPath: string
   ): Promise<{ path: string; parked: number }> {
     const path = `${tmpPath}/${FILE}`;
+    // A route turns the browser cache off, and Chromium then downloads the
+    // picture on every render, which it does not do for a reader. The lab has
+    // read what Galata mocks by now.
+    await page.unrouteAll({ behavior: 'wait' });
     await page.contents.uploadContent(
       PICTURE,
       'base64',

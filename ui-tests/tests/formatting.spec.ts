@@ -417,7 +417,7 @@ async function activateViewer(page: any): Promise<void> {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).some(root => root.offsetParent !== null);
+      ).some(root => root.checkVisibility());
       if (visible) {
         return;
       }
@@ -437,6 +437,11 @@ async function liveNumber(
   value: number
 ): Promise<void> {
   await openEditor(page, 'Advanced Markdown Viewer');
+  // The open command returns before the editor is there, and the editor takes
+  // the front when it arrives.
+  await page
+    .locator(`[id="${FIELD_PREFIX}${key}"]`)
+    .waitFor({ state: 'visible', timeout: 20000 });
   await activateViewer(page);
   await page.evaluate(
     ({ id, value }: { id: string; value: string }) => {
@@ -476,7 +481,7 @@ function style(
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null);
+      ).find(node => node.checkVisibility());
       if (!root) {
         throw new Error('no Markdown viewer is on screen');
       }
@@ -552,7 +557,7 @@ function fontRatio(page: any, selector: string): Promise<number> {
       document.querySelectorAll<HTMLElement>(
         '.jp-MarkdownViewer .jp-RenderedMarkdown'
       )
-    ).find(node => node.offsetParent !== null);
+    ).find(node => node.checkVisibility());
     if (!root) {
       throw new Error('no Markdown viewer is on screen');
     }
@@ -600,7 +605,7 @@ function geometry(
       document.querySelectorAll<HTMLElement>(
         '.jp-MarkdownViewer .jp-RenderedMarkdown'
       )
-    ).find(node => node.offsetParent !== null);
+    ).find(node => node.checkVisibility());
     if (!root) {
       throw new Error('no Markdown viewer is on screen');
     }
@@ -635,7 +640,7 @@ function blockMargins(page: any): Promise<Record<string, any>> {
       document.querySelectorAll<HTMLElement>(
         '.jp-MarkdownViewer .jp-RenderedMarkdown'
       )
-    ).find(node => node.offsetParent !== null);
+    ).find(node => node.checkVisibility());
     if (!root) {
       throw new Error('no Markdown viewer is on screen');
     }
@@ -673,7 +678,7 @@ async function scrollHeadingToTop(page: any, text: string): Promise<number> {
       document.querySelectorAll<HTMLElement>(
         '.jp-MarkdownViewer .jp-RenderedMarkdown'
       )
-    ).find(node => node.offsetParent !== null);
+    ).find(node => node.checkVisibility());
     if (!root) {
       throw new Error('no Markdown viewer is on screen');
     }
@@ -697,7 +702,7 @@ function headingOffset(page: any, text: string): Promise<number> {
       document.querySelectorAll<HTMLElement>(
         '.jp-MarkdownViewer .jp-RenderedMarkdown'
       )
-    ).find(node => node.offsetParent !== null);
+    ).find(node => node.checkVisibility());
     const heading = Array.from(root!.querySelectorAll('h2')).find(heading =>
       (heading.textContent ?? '').includes(text)
     ) as HTMLElement;
@@ -725,7 +730,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const container = root.closest('.jp-ThemedContainer');
       return container
         ? `${container.localName}.${Array.from(container.classList)
@@ -744,7 +749,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const cs = getComputedStyle(root);
       return [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft];
     });
@@ -782,7 +787,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const task = root.querySelector(
         'li:has(input[type="checkbox"])'
       ) as HTMLElement;
@@ -817,7 +822,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const paragraph = root.querySelector(
         '[data-jp-advancedmd-figure]'
       ) as HTMLElement;
@@ -839,7 +844,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const plain = Array.from(root.querySelectorAll('th')).find(
         th => !th.hasAttribute('align')
       ) as HTMLElement;
@@ -892,7 +897,7 @@ test.describe('the formatting settings in a real browser', () => {
           document.querySelectorAll<HTMLElement>(
             '.jp-MarkdownViewer .jp-RenderedMarkdown'
           )
-        ).find(node => node.offsetParent !== null) as HTMLElement;
+        ).find(node => node.checkVisibility()) as HTMLElement;
         const doc = root.closest('.jp-Document') as HTMLElement;
         return {
           table: doc.getAttribute('data-jp-advancedmd-table-alignment'),
@@ -991,7 +996,7 @@ test.describe('the formatting settings in a real browser', () => {
               '.jp-MarkdownViewer .jp-RenderedMarkdown'
             )
           ).map(root => ({
-            visible: root.offsetParent !== null,
+            visible: root.checkVisibility(),
             padding: getComputedStyle(root).paddingTop
           }))
         )
@@ -1052,7 +1057,7 @@ test.describe('the formatting settings in a real browser', () => {
               document.querySelectorAll<HTMLElement>(
                 '.jp-MarkdownViewer .jp-RenderedMarkdown'
               )
-            ).find(node => node.offsetParent === null);
+            ).find(node => !node.checkVisibility());
             return (
               root?.textContent?.includes('An inserted paragraph.') ?? false
             );
@@ -1096,7 +1101,7 @@ test.describe('the formatting settings in a real browser', () => {
               document.querySelectorAll<HTMLElement>(
                 '.jp-MarkdownViewer .jp-RenderedMarkdown'
               )
-            ).find(node => node.offsetParent === null);
+            ).find(node => !node.checkVisibility());
             const paragraph = root?.querySelector('p');
             if (!paragraph) {
               return false;
@@ -1133,7 +1138,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const cs = getComputedStyle(root);
       return [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft];
     });
@@ -1156,7 +1161,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const cs = getComputedStyle(root);
       return {
         top: cs.paddingTop,
@@ -1270,7 +1275,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const heading = root.lastElementChild as HTMLElement;
       const computed = getComputedStyle(heading);
       return {
@@ -1295,7 +1300,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const heading = Array.from(root.querySelectorAll('h2')).find(h =>
         (h.textContent ?? '').includes('Heading 5')
       ) as HTMLElement;
@@ -1374,7 +1379,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const list = root.querySelector('ul') as HTMLElement;
       const item = list.querySelector('li') as HTMLElement;
       const computed = getComputedStyle(list);
@@ -1424,7 +1429,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const task = root.querySelector(
         'li:has(input[type="checkbox"])'
       ) as HTMLElement;
@@ -1453,7 +1458,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const pre = root.querySelector('pre') as HTMLElement;
       return {
         whiteSpace: getComputedStyle(pre).whiteSpace,
@@ -1492,7 +1497,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const text = parseFloat(
         getComputedStyle(root.querySelector('p')!).fontSize
       );
@@ -1527,7 +1532,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       return Array.from(root.querySelectorAll('p'))
         .slice(0, 2)
         .map(paragraph => paragraph.getBoundingClientRect().height);
@@ -1553,7 +1558,7 @@ test.describe('the formatting settings in a real browser', () => {
           document.querySelectorAll<HTMLElement>(
             '.jp-MarkdownViewer .jp-RenderedMarkdown'
           )
-        ).find(node => node.offsetParent !== null) as HTMLElement;
+        ).find(node => node.checkVisibility()) as HTMLElement;
         const paragraph = root.querySelector(
           '[data-jp-advancedmd-figure]'
         ) as HTMLElement;
@@ -1602,7 +1607,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const paragraph = root.querySelector('p[align]') as HTMLElement;
       const image = paragraph.querySelector('img') as HTMLElement;
       const computed = getComputedStyle(paragraph);
@@ -1638,7 +1643,7 @@ test.describe('the formatting settings in a real browser', () => {
           document.querySelectorAll<HTMLElement>(
             '.jp-MarkdownViewer .jp-RenderedMarkdown'
           )
-        ).find(node => node.offsetParent !== null) as HTMLElement;
+        ).find(node => node.checkVisibility()) as HTMLElement;
         const left = (selector: string) => {
           const image = root.querySelector(selector) as HTMLElement;
           return image.getBoundingClientRect().left;
@@ -1677,7 +1682,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const picture = root.querySelector(
         '[data-jp-advancedmd-figure] img'
       ) as HTMLImageElement;
@@ -1788,7 +1793,7 @@ test.describe('the formatting settings in a real browser', () => {
         document.querySelectorAll<HTMLElement>(
           '.jp-MarkdownViewer .jp-RenderedMarkdown'
         )
-      ).find(node => node.offsetParent !== null) as HTMLElement;
+      ).find(node => node.checkVisibility()) as HTMLElement;
       const cells = Array.from(root.querySelectorAll('th'));
       const plain = cells.find(cell => !cell.hasAttribute('align'));
       const right = cells.find(cell => cell.getAttribute('align') === 'right');

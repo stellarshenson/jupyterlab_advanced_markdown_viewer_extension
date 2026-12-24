@@ -20,9 +20,11 @@ jobs:
 
     - name: Base Setup
       uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      with:
+        python_version: '3.13'
 
     - name: Install dependencies
-      run: python -m pip install -U "jupyterlab>=4.6,<5"
+      run: python -m pip install -U "jupyterlab>=4.7,<5"
 
     - name: Lint the extension
       run: |
@@ -76,7 +78,7 @@ jobs:
     - name: Install Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.12'
+        python-version: '3.13'
         architecture: 'x64'
     - uses: actions/download-artifact@v4
       with:
@@ -88,7 +90,7 @@ jobs:
         sudo rm -rf $(which node)
         sudo rm -rf $(which node)
 
-        pip install "jupyterlab>=4.6,<5" jupyterlab_advanced_markdown_viewer_extension*.whl
+        pip install "jupyterlab>=4.7,<5" jupyterlab_advanced_markdown_viewer_extension*.whl
 
 
         jupyter server extension list
@@ -112,6 +114,8 @@ jobs:
 
     - name: Base Setup
       uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      with:
+        python_version: '3.13'
 
     - name: Download extension package
       uses: actions/download-artifact@v4
@@ -121,8 +125,8 @@ jobs:
     - name: Install the extension
       run: |
         set -eux
-        python -m pip install "jupyterlab>=4.6,<5" "$(ls jupyterlab_advanced_markdown_viewer_extension*.whl)[core-patches,markdown-suite]"
-        # The formatting tests switch to these five themes.
+        python -m pip install "jupyterlab>=4.7,<5" jupyterlab_advanced_markdown_viewer_extension*.whl "$(ls jupyterlab_advanced_markdown_viewer_extension*.whl)[core-patches,markdown-suite]"
+        # The formatting tests switch to these five themes, template-sync: keep
         python -m pip install galaxalabs-jupyterlab-steel-dark-theme galaxalabs-jupyterlab-steel-light-theme galaxalabs-jupyterlab-titanium-dark-theme galaxalabs-jupyterlab-titanium-light-theme jupyterlab_mechanicum_dark_theme
 
     - name: Install dependencies
@@ -166,8 +170,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+        with:
+          python_version: '3.13'
       - uses: jupyterlab/maintainer-tools/.github/actions/check-links@v1
         with:
           # The two trackers quote sample markup such as <img src=dot.png>, which the checker reads as links of the file.
           ignore_glob: "docs/defects.md docs/acc-crit-*.md"
-          ignore_links: "https://www.paypal.com/.* https://www.npmjs.com/package/.* https://pepy.tech/.* https://static.pepy.tech/.*"
+          ignore_links: "https://www.youtube.com/.* https://www.paypal.com/.* https://www.npmjs.com/package/.* https://pepy.tech/.* https://static.pepy.tech/.*"

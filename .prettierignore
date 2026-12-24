@@ -1,4 +1,5 @@
 node_modules
+package-lock.json
 **/node_modules
 **/lib
 **/package.json
@@ -11,3 +12,4 @@ eslint.config.mjs
 tmp
 docs/defects.md
 docs/acc-crit-*.md
+.agents

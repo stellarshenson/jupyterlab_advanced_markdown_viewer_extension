@@ -1470,11 +1470,13 @@ Defects of the Copy Content command, which puts rendered Markdown on the clipboa
   - log: 2026-11-13T10:32:04Z @kj added
   - log: 2026-11-13T18:03:15Z @kj closed
   - log: 2026-11-13T18:03:24Z @kj edited evidence "f40d7b9: copyImage isVisible requires navigator.clipboard and ClipboardItem; jest 'offers no Copy image where the page has no clipboard for pictures (DEF-COPY-169)' in wiring.spec.ts, Jest 1133 passed (logs/fleet-build-test.log 2026-11-13); README states the limit" -> "f40d7b9: copyImage isVisible requires navigator.clipboard and ClipboardItem; jest 'offers no Copy image where the page has no clipboard for pictures' in wiring.spec.ts, Jest 1133 passed (logs/fleet-build-test.log 2026-11-13); README states the limit"
-- [ ] `DEF-COPY-175-LATE-WRITE` **Copy Content writes the clipboard after the click has ended** - MAJOR; Copy Content loads two modules over the network after the click and writes the clipboard only then. A paste made right after the click gets the earlier clipboard content or nothing.
+- [x] `DEF-COPY-175-LATE-WRITE` **Copy Content writes the clipboard after the click has ended** - MAJOR; Copy Content loads two modules over the network after the click and writes the clipboard only then. A paste made right after the click gets the earlier clipboard content or nothing.
+  - evidence: a693c6b: static imports of anchor and content in src/index.ts, copyContent execute runs without a wait; jest 'writes the clipboard inside the click that chose Copy Content (DEF-COPY-175)' in wiring.spec.ts failed before the fix and passes after, Jest 1144 passed (logs/redci-make-test.log); Galata copy.spec.ts ACC-COPY-160 and DEF-COPY-99 pass on JupyterLab 4.7.0, 43 passed (logs/redci-galata-specs.log 2026-12-24)
   - repro: ui-tests: jlpm playwright test tests/copy.spec.ts on a cold browser cache; ACC-COPY-160 and DEF-COPY-99 read an empty string in place of the HTML (CI run 47661610260)
   - test-tags: UNIT, E2E
   - root-cause: 2026-12-24T13:14:36Z @kj Commit 7859fe1 replaced the static imports of ./anchor and ./content in src/index.ts with await import() inside the copyContent execute. Clipboard.copyToSystem calls document.execCommand('copy'), which must run inside the click; it now runs after two chunk downloads.
   - log: 2026-12-24T13:14:36Z @kj added
+  - log: 2026-12-24T14:16:13Z @kj closed; reason: one line names the commit, the unit test and the browser run
 
 ## Functional tests `TEST`
 

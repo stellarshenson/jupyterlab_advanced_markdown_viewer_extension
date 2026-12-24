@@ -339,7 +339,7 @@ const scrollTop = (page: any): Promise<number> =>
     const roots = Array.from(
       document.querySelectorAll<HTMLElement>('.jp-RenderedMarkdown')
     );
-    const root = roots.find(node => node.offsetParent !== null);
+    const root = roots.find(node => node.checkVisibility());
     return root ? root.scrollTop : -1;
   });
 
@@ -1375,7 +1375,7 @@ test.describe('marking a passage', () => {
       const roots = Array.from(
         document.querySelectorAll<HTMLElement>('.jp-RenderedMarkdown')
       );
-      const root = roots.find(node => node.offsetParent !== null);
+      const root = roots.find(node => node.checkVisibility());
       (window as any).__held = root?.querySelector('p') ?? null;
     });
     const held = (): Promise<boolean> =>
@@ -3547,7 +3547,7 @@ test.describe('adding a note from a passage far down the document', () => {
       const roots = Array.from(
         document.querySelectorAll<HTMLElement>('.jp-RenderedMarkdown')
       );
-      const root = roots.find(node => node.offsetParent !== null);
+      const root = roots.find(node => node.checkVisibility());
       (window as any).__held =
         Array.from(root?.querySelectorAll('p') ?? []).find(node =>
           node.textContent?.includes('cherries')
@@ -4150,9 +4150,9 @@ test.describe('live updates turned off while a change waits on disk', () => {
     expect(fileText(target)).toContain('quinces and medlars');
     expect(openingIds(fileText(target))).toHaveLength(0);
 
-    // Reverting is the reader's way out of that dialog: the document takes
+    // Reloading is the reader's way out of that dialog: the document takes
     // the file, and the mark they made goes with the text it replaced.
-    await dialog.locator('button', { hasText: 'Revert' }).click();
+    await dialog.locator('button', { hasText: 'Reload from Disk' }).click();
     await expect(page.locator('.jp-RenderedMarkdown:visible')).toContainText(
       'quinces and medlars',
       { timeout: 10000 }

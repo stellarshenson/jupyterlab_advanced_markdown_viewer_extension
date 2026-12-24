@@ -20,15 +20,17 @@ jobs:
 
       - name: Base Setup
         uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+        with:
+          python_version: '3.13'
 
       - name: Install dependencies
-        run: python -m pip install -U "jupyterlab>=4.6,<5"
+        run: python -m pip install -U "jupyterlab>=4.7,<5"
 
       - name: Install extension
         run: |
           set -eux
           jlpm
-          python -m pip install ".[core-patches,markdown-suite]"
+          python -m pip install ".[core-patches,markdown-suite]"  # template-sync: keep
           # The formatting tests switch to these five themes.
           python -m pip install galaxalabs-jupyterlab-steel-dark-theme galaxalabs-jupyterlab-steel-light-theme galaxalabs-jupyterlab-titanium-dark-theme galaxalabs-jupyterlab-titanium-light-theme jupyterlab_mechanicum_dark_theme
 

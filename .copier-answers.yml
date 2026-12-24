@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v4.6.5
+_commit: v4.7.0
 _src_path: https://github.com/jupyterlab/extension-template
 advanced: false
 author_email: konrad.jelen+github@gmail.com
@@ -18,6 +18,6 @@ project_short_description: Jupyterlab extension that finally allows Markdown fil
     content in the markdown isn't garbled when user edits the file at the same time.
     No more need to refresh the tab / view to see the latest changes
 python_name: jupyterlab_advanced_markdown_viewer_extension
-repository: ''
+repository: https://github.com/stellarshenson/jupyterlab_advanced_markdown_viewer_extension
 test: true
 

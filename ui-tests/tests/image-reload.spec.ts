@@ -137,7 +137,7 @@ interface IReport {
 }
 
 /**
- * Write the report, route its pictures through an optional delay, open the
+ * Write the report, hold its pictures for an optional delay, open the
  * preview, wait for every picture, and scroll the reference paragraph to 40%
  * of the view.
  */
@@ -157,19 +157,29 @@ async function openReport(
   const requests: string[] = [];
   let gate: Promise<void> | null = null;
   let open: (() => void) | null = null;
-  await page.route(
-    (url: URL) => isFigure(url.href),
-    async (route: any) => {
-      requests.push(route.request().url());
-      if (gate && isFigure(route.request().url(), 'fig-2')) {
+  // A page.route turns the browser cache off, and Chromium then downloads a
+  // picture it still holds, which it does not do for a reader. The lab has
+  // read what Galata mocks by now, so the routes go and the pictures are held
+  // over the DevTools protocol, which leaves the cache on.
+  await page.unrouteAll({ behavior: 'wait' });
+  // Galata wraps the page, and the session takes only the page itself.
+  const cdp = await page.context().newCDPSession(page.context().pages()[0]);
+  cdp.on('Fetch.requestPaused', async ({ requestId, request }: any) => {
+    if (isFigure(request.url)) {
+      requests.push(request.url);
+      if (gate && isFigure(request.url, 'fig-2')) {
         await gate;
       }
       if (latencyMs) {
         await new Promise(resolve => setTimeout(resolve, latencyMs));
       }
-      await route.continue();
     }
-  );
+    // The page may have closed while the picture was held.
+    await cdp.send('Fetch.continueRequest', { requestId }).catch(() => null);
+  });
+  await cdp.send('Fetch.enable', {
+    patterns: [{ urlPattern: `*/${DIR}/*` }]
+  });
 
   const doc = `${api}/${DOC}`;
   await openPreview(page, doc, FIRST_TEXT);

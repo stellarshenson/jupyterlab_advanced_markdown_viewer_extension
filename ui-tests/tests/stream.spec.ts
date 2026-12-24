@@ -184,7 +184,7 @@ test.describe('marking under a stream of writes', () => {
 
     // Each mark is followed by the wait for its save: the marker on disk, or
     // the dialog that stopped it. A dialog is counted and answered with
-    // Revert, which keeps the agent's lines, so the run reaches its end and
+    // Reload from Disk, which keeps the agent's lines, so the run reaches its end and
     // the counts below say what happened rather than a timeout.
     let dialogs = 0;
     const attempts: number[] = [];
@@ -201,7 +201,9 @@ test.describe('marking under a stream of writes', () => {
           .toBe(true);
         if ((await dialog(page).count()) > 0) {
           dialogs += 1;
-          await dialog(page).locator('button', { hasText: 'Revert' }).click();
+          await dialog(page)
+            .locator('button', { hasText: 'Reload from Disk' })
+            .click();
           await expect(dialog(page)).toHaveCount(0);
         }
       }

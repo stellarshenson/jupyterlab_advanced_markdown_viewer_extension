@@ -19,6 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
     "jupyter_server>=2.21,<3",
@@ -28,7 +29,7 @@ dependencies = [
     # was published at when the family was surveyed on 2026-09-13, not a minimum any
     # behaviour here was proved against. Each floor in that extra is the first scoped
     # release of that sibling on PyPI.
-    "jupyterlab_paste_content_as_markdown_extension>=1.0.8"
+    "jupyterlab_paste_content_as_markdown_extension>=1.0.8,<2"
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
 
@@ -36,30 +37,30 @@ dynamic = ["version", "description", "authors", "urls", "keywords"]
 # Carries the Markdown viewer fixes. Never install the discrete fix packages beside
 # it: they register the same plugin ids and JupyterLab does not start.
 core-patches = [
-    "jupyterlab_core_patches_extension>=1.0.12",
+    "jupyterlab_core_patches_extension>=1.0.12,<2",
 ]
 # Optional: a sibling with a settings schema and an underscored plugin id does not load its settings on JupyterLab 4.6.5.
 markdown-suite = [
-    "jupyterlab_colourful_tab_extension>=1.1.28",
-    "jupyterlab_edit_markdown_at_content_extension>=1.0.27",
-    "jupyterlab_export_markdown_extension>=1.6.33",
-    "jupyterlab_github_markdown_alerts_extension>=1.0.30",
-    "jupyterlab_markdown_insert_content_extension>=1.1.33",
-    "jupyterlab_refresh_view_extension>=1.2.35",
+    "jupyterlab_colourful_tab_extension>=1.1.28,<2",
+    "jupyterlab_edit_markdown_at_content_extension>=1.0.27,<2",
+    "jupyterlab_export_markdown_extension>=1.6.33,<2",
+    "jupyterlab_github_markdown_alerts_extension>=1.0.30,<2",
+    "jupyterlab_markdown_insert_content_extension>=1.1.33,<2",
+    "jupyterlab_refresh_view_extension>=1.2.35,<2",
 ]
 dev = [
-    "jupyterlab>=4.6,<5",
-    "jupyter-builder>=1.2,<2",
+    "jupyterlab>=4.7,<5",
+    "jupyter-builder>=1.4,<2",
 ]
 test = [
-    "coverage>=7.17,<8",
+    "coverage>=7.18,<8",
     "pytest>=9.2,<10",
-    "pytest-asyncio>=1.4,<2",
+    "pytest-asyncio>=1.5,<2",
     "pytest-cov>=7.1,<8",
     "pytest-jupyter[server]>=0.11,<1",
     # The Galata test server, ui-tests/jupyter_server_test_config.py, imports
     # jupyterlab.galata.
-    "jupyterlab>=4.6,<5"
+    "jupyterlab>=4.7,<5"
 ]
 
 [tool.hatch.version]
@@ -110,6 +111,9 @@ before-build-npm = [
     "jlpm build:prod"
 ]
 before-build-python = ["jlpm clean:all"]
+# The mock PyPI of the check, pypiserver 2.3.2 on Python 3.13, answers 400 when metadata plus a file part held in memory pass 102400 bytes.
+# Newer pypiserver prints "Listening on" to stderr and jupyter-releaser waits for it on stdout, so the limit is raised in place.
+before-publish-assets = ["""python -c "import pathlib, pypiserver; [f.write_text(f.read_text().replace('MEMFILE_MAX = 102400', 'MEMFILE_MAX = 2 ** 30')) for f in pathlib.Path(pypiserver.__file__).parent.rglob('bottle.py')]" """]
 
 [tool.check-wheel-contents]
 ignore = ["W002"]

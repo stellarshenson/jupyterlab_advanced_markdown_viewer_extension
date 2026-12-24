@@ -75,7 +75,7 @@ mkdir -p ~/.claude/skills && ln -sfn "$PWD/.agents/skills/jupyterlab-advanced-ma
 - A program that keeps the file open while it writes has to open it for appending (`>>`, not `>`); a program that keeps the file open for plain writing overwrites its own newest text after each mark
 - On a file with mixed line endings, a mark made while an agent appends can still raise the File Changed dialog
 - With unsaved edits, a new mark stays in the document and reaches the file with your next save
-- With live updates off, or without the server extension, a mark is saved through JupyterLab, whose File Changed dialog can appear if an agent wrote in between; Revert keeps the agent's text and drops the new mark
+- With live updates off, or without the server extension, a mark is saved through JupyterLab, whose File Changed dialog can appear if an agent wrote in between; Reload from Disk keeps the agent's text and drops the new mark
 - Showing, collapsing or hiding the notes panel stores that state in the file as an HTML comment
 
 ## Settings
@@ -123,7 +123,7 @@ A value in any `jupyter_server_config.json` or `jupyter_server_config.py` takes 
 
 ## Requirements
 
-- JupyterLab >= 4.6.0
+- JupyterLab >= 4.7.0
 - Python >= 3.12
 
 ## Install
