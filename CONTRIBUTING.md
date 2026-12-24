@@ -106,10 +106,11 @@ jlpm test
 This extension uses [Playwright](https://playwright.dev/docs/intro) for the integration tests (aka user level tests).
 More precisely, the JupyterLab helper [Galata](https://github.com/jupyterlab/jupyterlab/tree/master/galata) is used to handle testing the extension in JupyterLab.
 
-Galata runs on an install made with `pip install -e ".[dev,test,core-patches,markdown-suite]"`, because 11 cases read the behaviour of a sibling extension or of the core patches.
+Galata runs on an install made with `pip install -e ".[dev,test,core-patches,markdown-suite]"`, because 11 cases read the behaviour of a sibling extension or of the core patches. Two formatting cases switch to the five themes of the second command.
 
 ```sh
 pip install -e ".[dev,test,core-patches,markdown-suite]"
+pip install galaxalabs-jupyterlab-steel-dark-theme galaxalabs-jupyterlab-steel-light-theme galaxalabs-jupyterlab-titanium-dark-theme galaxalabs-jupyterlab-titanium-light-theme jupyterlab_mechanicum_dark_theme
 # Each time you install the Python package, you need to restore the front-end extension link
 jupyter-builder develop . --overwrite
 ```

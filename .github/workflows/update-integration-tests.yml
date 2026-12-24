@@ -29,6 +29,8 @@ jobs:
           set -eux
           jlpm
           python -m pip install ".[core-patches,markdown-suite]"
+          # The formatting tests switch to these five themes.
+          python -m pip install galaxalabs-jupyterlab-steel-dark-theme galaxalabs-jupyterlab-steel-light-theme galaxalabs-jupyterlab-titanium-dark-theme galaxalabs-jupyterlab-titanium-light-theme jupyterlab_mechanicum_dark_theme
 
       - uses: jupyterlab/maintainer-tools/.github/actions/update-snapshots@v1
         with:
