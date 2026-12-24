@@ -148,7 +148,7 @@ The install above brings only one more extension with it:
 `jupyterlab_paste_content_as_markdown_extension`, which pastes formatted clipboard content as
 Markdown. The optional extra `markdown-suite` adds the six extensions in the table below.
 
-On JupyterLab 4.6.5 and later, an extension of that table whose name in `jupyter labextension list` holds an
+On JupyterLab 4.6.5 an extension of that table whose name in `jupyter labextension list` holds an
 underscore does not load its settings: its saved file stays on disk unread, it runs on its defaults
 and it is missing from the Settings Editor.
 
@@ -170,7 +170,7 @@ all of them:
 
 Each one also works on its own. Each version floor is the first PyPI release of that sibling with a
 scoped npm name, so `pip install -U` with the extra moves an older sibling to a release that loads
-settings on JupyterLab 4.6.5 and later. Settings saved under the old name stay on disk unread, unless
+settings on JupyterLab 4.6.5. Settings saved under the old name stay on disk unread, unless
 `stellars_jupyterlab_extensions` 1.1.16 or newer is installed, which copies them at server start.
 None of the six is imported, required or linked by this extension's code, so an older one degrades
 rather than breaks.

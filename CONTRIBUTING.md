@@ -115,7 +115,7 @@ pip install galaxalabs-jupyterlab-steel-dark-theme galaxalabs-jupyterlab-steel-l
 jupyter-builder develop . --overwrite
 ```
 
-`make install` also installs both extras. On JupyterLab 4.6.5 and later, a sibling of the `markdown-suite` extra with an underscore in its name in `jupyter labextension list` does not load its settings, and `python -m jupyterlab.browser_check` exits 1 with some of them installed. The floors of that extra take a scoped release of each sibling, so `make install` leaves no such name.
+`make install` also installs both extras. On JupyterLab 4.6.5 a sibling of the `markdown-suite` extra with an underscore in its name in `jupyter labextension list` does not load its settings, and `python -m jupyterlab.browser_check` exits 1 with some of them installed. The floors of that extra take a scoped release of each sibling, so `make install` leaves no such name.
 
 More information is provided within the [ui-tests](./ui-tests/README.md) README.
 
